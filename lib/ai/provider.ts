@@ -253,7 +253,7 @@ export async function collectChat(
         Authorization: `Bearer ${config.apiKey}`,
         ...(config.headers ?? {}),
       },
-      body: JSON.stringify({ model: config.model, messages, stream: false, temperature: 0.7, max_tokens: 4096 }),
+      body: JSON.stringify({ model: config.model, messages, stream: false, temperature: 0.7, max_tokens: 8192 }),
       signal: controller.signal,
     });
     if (!res.ok) {
