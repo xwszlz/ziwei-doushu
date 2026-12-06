@@ -16,6 +16,7 @@ import {
 import {
   getRemoteChain,
   resolveWithFallback,
+  LAST_RESOLVE_ERROR,
   type ChatMessage,
 } from '@/lib/ai/provider';
 import { generateLocalInterpretation } from '@/lib/ai/local-interpret';
@@ -96,6 +97,10 @@ export async function POST(req: NextRequest) {
       'X-AI-Provider': providerId,
       'X-AI-Provider-Name': encodeURIComponent(providerName),
       'X-AI-Fallback': resolved ? 'no' : 'yes',
+      // 诊断用：只暴露「是否读到 Key / 链路名 / 失败原因」，绝不回显 Key 本身。
+      'X-Diag-Key': process.env.OPENROUTER_API_KEY ? 'set' : 'missing',
+      'X-Diag-Chain': process.env.AI_PROVIDER_CHAIN || 'unset',
+      'X-Diag-Error': encodeURIComponent(LAST_RESOLVE_ERROR || 'none'),
     },
   });
 }
