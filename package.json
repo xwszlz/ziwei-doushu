@@ -19,6 +19,7 @@
     "html2canvas": "^1.4.1",
     "ioredis": "^5.10.1",
     "iztro": "^2.5.8",
+    "jspdf": "^2.5.2",
     "lunar-javascript": "^1.7.3",
     "next": "^16.4.6",
     "pg": "^8.20.0",

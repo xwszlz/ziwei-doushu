@@ -5,6 +5,7 @@ import ChartBoard from '@/components/ChartBoard';
 import InsightPanel from '@/components/InsightPanel';
 import { generateChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
+import { renderReportToPdf, downloadBlob } from '@/lib/report-pdf';
 
 /**
  * 命盘页 —— 开源版「排盘引擎 Demo」
@@ -19,12 +20,14 @@ import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [selectedPalace, setSelectedPalace] = useState<Palace | null>(null);
-  // 新：携带 topic 的结构化解读，交给报告接口按固定主题顺序重排
+  // 携带 topic 的结构化解读，交给报告接口按固定主题顺序重排
   const [reportMessages, setReportMessages] = useState<{ role: string; content: string; topic?: string }[]>([]);
   // 兼容旧逻辑保留 interpretation（不再用于拼报告，仅占位以便回滚）
   const [interpretation, setInterpretation] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [interpreting, setInterpreting] = useState(false);
+  const [fullRunning, setFullRunning] = useState(false);
+  const [progress, setProgress] = useState('');
 
   const handleMessagesChange = useCallback((msgs: { role: string; content: string; topic?: string }[]) => {
     setReportMessages(msgs);
@@ -35,8 +38,9 @@ export default function ChartPage() {
     setInterpreting(busy);
   }, []);
 
+  /** 下载 HTML（基于已逐个点过的解读；不点主题也能生成，只是解读为空） */
   const downloadReport = async () => {
-    if (!chart || downloading || interpreting) return;
+    if (!chart || downloading || fullRunning) return;
     setDownloading(true);
     try {
       const res = await fetch('/api/report', {
@@ -63,6 +67,74 @@ export default function ChartPage() {
     }
   };
 
+  /**
+   * 一键生成：后端批量出 6 主题 → 报告接口排版 → 前端转 PDF 直接下载。
+   * 不依赖用户逐个点主题，也不走"打印→另存为"。
+   */
+  const generateFullReport = async (asPdf: boolean) => {
+    if (!chart || fullRunning || downloading || interpreting) return;
+    setFullRunning(true);
+    setProgress('正在生成六大主题解读（约 2–4 分钟，免费模型较慢）…');
+    try {
+      // 1) 后端批量生成 6 主题
+      const fullRes = await fetch('/api/full-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chart }),
+      });
+      if (!fullRes.ok) throw new Error('批量解读失败');
+      const fullData = await fullRes.json() as {
+        messages: { role: string; content: string; topic?: string }[];
+        generated: number; fallback: number;
+      };
+      setProgress(`解读完成：AI 生成 ${fullData.generated} 章${fullData.fallback ? `、本地兜底 ${fullData.fallback} 章` : ''}，正在排版…`);
+
+      // 2) 报告接口排版成 HTML 字符串
+      const reportRes = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chart, messages: fullData.messages }),
+      });
+      if (!reportRes.ok) throw new Error('报告排版失败');
+      const html = await reportRes.text();
+      const name = (chart.birthInfo.name || '命主').replace(/[^\w一-龥-]/g, '');
+
+      if (!asPdf) {
+        // 直接下载 HTML
+        const blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+        downloadBlob(blob, `ziwei-report-${name}.html`);
+        setProgress('HTML 报告已下载');
+        return;
+      }
+
+      // 3) PDF：把报告 HTML 挂到隐藏容器，交给 html2canvas + jsPDF
+      setProgress('正在渲染 PDF…');
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:840px;z-index:-9999;pointer-events:none;';
+      holder.innerHTML = html;
+      document.body.appendChild(holder);
+      try {
+        const target = holder.querySelector('.wrap') as HTMLElement | null;
+        if (!target) throw new Error('报告结构异常');
+        const blob = await renderReportToPdf(target, info => {
+          if (info.stage === 'render') setProgress(`正在渲染第 ${info.page}/${info.total} 段…`);
+          else if (info.stage === 'done') setProgress(`PDF 已生成，共 ${info.page} 页`);
+        });
+        downloadBlob(blob, `ziwei-report-${name}.pdf`);
+      } finally {
+        holder.remove();
+      }
+    } catch (e) {
+      console.error(e);
+      alert('生成失败：' + (e instanceof Error ? e.message : '未知错误'));
+      setProgress('');
+    } finally {
+      setFullRunning(false);
+    }
+  };
+
+  const busy = downloading || interpreting || fullRunning;
+
   // ── 未起盘：展示出生信息表单 ──
   if (!chart) {
     return (
@@ -81,42 +153,70 @@ export default function ChartPage() {
   // ── 已起盘：命盘 + 解读 ──
   return (
     <main style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 16px' }}>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 10, alignItems: 'center' }}>
         <button
           type="button"
           onClick={() => { setChart(null); setSelectedPalace(null); setInterpretation(''); setReportMessages([]); }}
+          disabled={busy}
           style={{
-            padding: '6px 14px', cursor: 'pointer',
+            padding: '6px 14px', cursor: busy ? 'not-allowed' : 'pointer',
             border: '1px solid #ccc', borderRadius: 8, background: 'transparent',
+            opacity: busy ? 0.5 : 1,
           }}
         >
           ← 重新起盘
         </button>
         <button
           type="button"
-          onClick={downloadReport}
-          disabled={downloading || interpreting}
-          title={interpreting ? '解读生成中，请稍候再下载' : '按固定章节顺序生成完整报告'}
+          onClick={() => generateFullReport(true)}
+          disabled={busy}
+          title="一次生成全部六大主题，直接下载 PDF（约 2-4 分钟）"
           style={{
-            padding: '6px 14px', cursor: (downloading || interpreting) ? 'not-allowed' : 'pointer',
+            padding: '7px 16px', cursor: busy ? 'not-allowed' : 'pointer',
             border: '1px solid #b48a3a', borderRadius: 8,
-            background: 'rgba(180,138,58,0.08)', color: '#8a6620',
-            opacity: (downloading || interpreting) ? 0.6 : 1,
+            background: 'rgba(180,138,58,0.16)', color: '#7a5c14', fontWeight: 600,
+            opacity: busy ? 0.6 : 1,
           }}
         >
-          {downloading ? '生成中…' : interpreting ? '解读生成中…' : '⬇ 下载命盘报告'}
+          {fullRunning ? '⏳ 生成中…' : '📄 一键生成完整报告（PDF）'}
         </button>
-        <span style={{ fontSize: 12, color: '#999' }}>
-          {interpreting
-            ? '解读完成后即可下载，报告按 命格→性格→事业→财运→感情→健康 固定顺序排版'
-            : '下载 HTML 后可用浏览器「打印 → 另存为 PDF」'}
-        </span>
+        <button
+          type="button"
+          onClick={() => generateFullReport(false)}
+          disabled={busy}
+          title="一次生成全部六大主题，下载 HTML 报告"
+          style={{
+            padding: '7px 16px', cursor: busy ? 'not-allowed' : 'pointer',
+            border: '1px solid #b48a3a', borderRadius: 8,
+            background: 'rgba(180,138,58,0.08)', color: '#8a6620',
+            opacity: busy ? 0.6 : 1,
+          }}
+        >
+          ⬇ 一键生成完整报告（HTML）
+        </button>
+        <button
+          type="button"
+          onClick={downloadReport}
+          disabled={busy}
+          title="用右侧已生成的解读生成报告（不重新解读）"
+          style={{
+            padding: '6px 14px', cursor: busy ? 'not-allowed' : 'pointer',
+            border: '1px solid #ccc', borderRadius: 8,
+            background: 'transparent', color: '#666',
+            opacity: busy ? 0.5 : 1,
+          }}
+        >
+          {downloading ? '生成中…' : '下载当前解读（HTML）'}
+        </button>
+      </div>
+      <div style={{ fontSize: 12, color: '#999', marginBottom: 12, minHeight: 16 }}>
+        {progress || '一键生成：无需逐个点主题，自动出齐 命格→性格→事业→财运→感情→健康 六章；PDF 直接下载。'}
       </div>
 
       <div
         className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]"
         style={{
-          gap: 20, marginTop: 16, alignItems: 'start',
+          gap: 20, marginTop: 8, alignItems: 'start',
         }}
       >
         <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />

@@ -142,13 +142,17 @@ function renderMarkdown(md: string): string {
       continue;
     }
 
-    // 普通段落：连续行合并，遇空行或特殊结构停止
+    // 普通段落：连续行合并，遇空行或特殊结构停止。
+    // 防御：若当前行是畸形结构（如未闭合的 **【），上面的结构化分支都没接住，
+    // 段落循环会立刻 break 且 i 不前进 → 外层死循环。这里强制消费一行。
     const para: string[] = [];
     while (i < lines.length) {
       const p = lines[i].trim();
       if (!p) break;
-      if (/^\*\*【/.test(p) || /^#{2,4}\s/.test(p) || /^---+$/.test(p) ||
-          p.startsWith('|') || p.startsWith('>') || /^\d+\.\s/.test(p) || /^[-*]\s/.test(p)) break;
+      if (para.length > 0 && (
+          /^\*\*【/.test(p) || /^#{2,4}\s/.test(p) || /^---+$/.test(p) ||
+          p.startsWith('|') || p.startsWith('>') || /^\d+\.\s/.test(p) || /^[-*]\s/.test(p)
+      )) break;
       para.push(inline(p));
       i++;
     }
@@ -163,7 +167,9 @@ function renderMarkdown(md: string): string {
 function isDiscardable(text: string): boolean {
   const t = text.trim();
   if (!t) return true;
-  if (t.startsWith('【离线演示解读')) return true;
+  // 注意：【离线演示解读 · 基于已排定的命盘事实】是本地事实模板，
+  // 属于合法解读（一键批量生成时 AI 失败会用它兜底，保证 6 章齐全），
+  // 不能当作"假解读"过滤掉。只过滤真正的错误提示文本。
   if (t.startsWith('解读失败，请稍后重试')) return true;
   if (t.startsWith('开源版不含 AI 解读接口')) return true;
   return false;
