@@ -58,6 +58,18 @@ const PRESETS: Record<string, Omit<ProviderConfig, 'apiKey'> & { keyVar: string 
       'X-Title': 'ziwei-doushu',
     },
   },
+  // 备用：lightning 等推理型免费模型把 token 耗尽在 reasoning、content 为空时自动切这个。
+  'openrouter-ultra': {
+    id: 'openrouter-nemotron-ultra-fallback',
+    name: 'OpenRouter · Nemotron 3 Ultra (fallback)',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    keyVar: 'OPENROUTER_API_KEY',
+    headers: {
+      'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+      'X-Title': 'ziwei-doushu',
+    },
+  },
   bailian: {
     id: 'bailian',
     name: '阿里云百炼',
@@ -128,6 +140,11 @@ export function getRemoteChain(): ProviderConfig[] {
     if (name === 'local') continue;
     const config = configured(name);
     if (config) out.push(config);
+    // 若首选就是 ultra，无需重复；否则在 openrouter 之后自动追加 ultra 作空内容兜底。
+    if (name === 'openrouter' && config && config.model !== 'nvidia/nemotron-3-ultra-550b-a55b:free') {
+      const backup = configured('openrouter-ultra');
+      if (backup) out.push(backup);
+    }
   }
   return out;
 }
@@ -218,18 +235,43 @@ export async function* streamChat(
   yield* rawStream(config, messages, signal, 120_000);
 }
 
-/** 单模型完整收集，超时 20 秒；失败直接抛错，由上层切换 */
+/** 单模型完整收集；非流式请求，规避 Serverless 环境 SSE 分块解析差异 */
 export async function collectChat(
   config: ProviderConfig,
   messages: ChatMessage[],
   signal?: AbortSignal,
 ): Promise<string> {
-  let text = '';
-  for await (const chunk of rawStream(config, messages, signal, 90_000)) {
-    text += chunk;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort);
+  try {
+    const res = await fetch(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.apiKey}`,
+        ...(config.headers ?? {}),
+      },
+      body: JSON.stringify({ model: config.model, messages, stream: false, temperature: 0.7, max_tokens: 4096 }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`模型服务返回 ${res.status}：${detail.slice(0, 200)}`);
+    }
+    const json = await res.json();
+    const choice = json?.choices?.[0];
+    const text: string = choice?.message?.content ?? '';
+    if (!text.trim()) {
+      // 推理模型偶发把 token 耗尽在 reasoning：给出可诊断的明确错误，由上层切换
+      throw new Error(`模型返回空内容（finish=${choice?.finish_reason ?? '?'}）`);
+    }
+    return text;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
-  if (!text.trim()) throw new Error('模型返回空内容');
-  return text;
 }
 
 /**
