@@ -6,6 +6,7 @@ import InsightPanel from '@/components/InsightPanel';
 import { generateChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 import { renderReportToPdf, downloadBlob } from '@/lib/report-pdf';
+import { TOPICS, TOPIC_PROMPTS, type TopicKey } from '@/lib/ai/topics';
 
 /**
  * 命盘页 —— 开源版「排盘引擎 Demo」
@@ -68,32 +69,81 @@ export default function ChartPage() {
   };
 
   /**
-   * 一键生成：后端批量出 6 主题 → 报告接口排版 → 前端转 PDF 直接下载。
+   * 单主题解读：调 /api/interpret，解析 SSE 拿完整文本。
+   * 每个主题是独立请求，避免"一个请求里跑 6 个主题"触发 Vercel 300 秒网关超时。
+   */
+  const fetchOneTopic = async (
+    ziweiChart: ZiweiChart,
+    topic: TopicKey,
+  ): Promise<{ role: 'assistant'; content: string; topic: string }> => {
+    const res = await fetch('/api/interpret', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chart: ziweiChart,
+        messages: [{ role: 'user', content: TOPIC_PROMPTS[topic] }],
+      }),
+    });
+    if (!res.ok || !res.body) throw new Error(`${topic} 解读失败`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      for (const line of chunk.split('\n')) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const delta = JSON.parse(data).delta?.text ?? '';
+          text += delta;
+        } catch { /* 忽略非 JSON 心跳行 */ }
+      }
+    }
+    return { role: 'assistant', content: text.trim(), topic };
+  };
+
+  /**
+   * 一键生成：前端并发跑 6 主题（并发 2 防限流）→ 报告接口排版 → PDF 直接下载。
    * 不依赖用户逐个点主题，也不走"打印→另存为"。
    */
   const generateFullReport = async (asPdf: boolean) => {
     if (!chart || fullRunning || downloading || interpreting) return;
     setFullRunning(true);
-    setProgress('正在生成六大主题解读（约 2–4 分钟，免费模型较慢）…');
+    setProgress('正在生成六大主题解读（约 1–3 分钟）…');
     try {
-      // 1) 后端批量生成 6 主题
-      const fullRes = await fetch('/api/full-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart }),
-      });
-      if (!fullRes.ok) throw new Error('批量解读失败');
-      const fullData = await fullRes.json() as {
-        messages: { role: string; content: string; topic?: string }[];
-        generated: number; fallback: number;
-      };
-      setProgress(`解读完成：AI 生成 ${fullData.generated} 章${fullData.fallback ? `、本地兜底 ${fullData.fallback} 章` : ''}，正在排版…`);
+      // 1) 前端并发 6 主题，并发度 2（每主题独立请求，互不拖累）
+      const ziweiChart = chart;
+      const results: { role: 'assistant'; content: string; topic: string }[] = new Array(TOPICS.length);
+      let next = 0;
+      let doneCount = 0;
+      await Promise.all(
+        Array.from({ length: 2 }, async () => {
+          while (next < TOPICS.length) {
+            const idx = next++;
+            const key = TOPICS[idx].key;
+            try {
+              results[idx] = await fetchOneTopic(ziweiChart, key);
+            } catch {
+              // 单主题失败不拖垮整篇：用空内容占位，报告接口会跳过
+              results[idx] = { role: 'assistant', content: '', topic: key };
+            }
+            doneCount++;
+            setProgress(`解读进度 ${doneCount}/${TOPICS.length}：${TOPICS[idx].label}`);
+          }
+        }),
+      );
+      const messages = results.filter(m => m.content.trim());
+      if (!messages.length) throw new Error('六大主题解读全部失败，请稍后重试');
+      setProgress(`解读完成 ${messages.length}/${TOPICS.length} 章，正在排版…`);
 
       // 2) 报告接口排版成 HTML 字符串
       const reportRes = await fetch('/api/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart, messages: fullData.messages }),
+        body: JSON.stringify({ chart, messages }),
       });
       if (!reportRes.ok) throw new Error('报告排版失败');
       const html = await reportRes.text();
