@@ -16,7 +16,6 @@ import {
 import {
   getRemoteChain,
   resolveWithFallback,
-  LAST_RESOLVE_ERROR,
   type ChatMessage,
 } from '@/lib/ai/provider';
 import { generateLocalInterpretation } from '@/lib/ai/local-interpret';
@@ -30,12 +29,14 @@ const MAX_MESSAGES = 40;
 const MAX_CONTENT = 12_000;
 
 export async function POST(req: NextRequest) {
-  let body: { chart?: ZiweiChart; messages?: ChatMessage[] };
+  let body: { chart?: ZiweiChart; messages?: ChatMessage[]; topic?: string };
   try {
     body = await req.json();
   } catch {
     return jsonError('请求体不是合法 JSON', 400);
   }
+  // 主题 key（overview/personality/career/wealth/love/health）——仅用于兜底分章，不进正文
+  const topic = typeof body.topic === 'string' ? body.topic : undefined;
 
   const chart = body.chart;
   if (!chart?.palaces || !chart?.birthInfo || !chart?.lunarInfo) {
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
   let providerName = resolved?.provider.name ?? '本地事实模板';
   if (!text) {
     const lastQuestion = [...messages].reverse().find(m => m.role === 'user')?.content ?? '';
-    text = generateLocalInterpretation(chart, lastQuestion);
+    text = generateLocalInterpretation(chart, lastQuestion, topic);
     providerId = 'local-facts';
     providerName = '本地事实模板（兜底）';
   }
@@ -97,11 +98,6 @@ export async function POST(req: NextRequest) {
       'X-AI-Provider': providerId,
       'X-AI-Provider-Name': encodeURIComponent(providerName),
       'X-AI-Fallback': resolved ? 'no' : 'yes',
-      // 诊断用：只暴露「是否读到 Key / 链路名 / 失败原因」，绝不回显 Key 本身。
-      'X-Diag-Key': process.env.OPENROUTER_API_KEY ? 'set' : 'missing',
-      'X-Diag-Chain': process.env.AI_PROVIDER_CHAIN || 'unset',
-      'X-Diag-Model': process.env.OPENROUTER_MODEL || '(default)',
-      'X-Diag-Error': encodeURIComponent(LAST_RESOLVE_ERROR || 'none'),
     },
   });
 }

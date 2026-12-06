@@ -167,12 +167,51 @@ function renderMarkdown(md: string): string {
 function isDiscardable(text: string): boolean {
   const t = text.trim();
   if (!t) return true;
-  // 注意：【离线演示解读 · 基于已排定的命盘事实】是本地事实模板，
-  // 属于合法解读（一键批量生成时 AI 失败会用它兜底，保证 6 章齐全），
-  // 不能当作"假解读"过滤掉。只过滤真正的错误提示文本。
   if (t.startsWith('解读失败，请稍后重试')) return true;
   if (t.startsWith('开源版不含 AI 解读接口')) return true;
   return false;
+}
+
+/**
+ * 剔除解读文本里混入的提示词残片（旧版兜底把 TOPIC_PROMPTS 截断塞进正文导致）。
+ * 典型形态：「问题：「请生成命格总览，按以下结构输出：」「**【」」「**【当」」「当下」」
+ * 以及紧跟其后的模板说明行（"用一句话概括…""命宫主星的核心特质…"）。
+ * 这些都是噪音，不进正式报告。
+ */
+function stripPromptLeakage(text: string): string {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const out: string[] = [];
+  let inLeakBlock = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    // 命中"问题：「请…按以下结构输出"→ 开启泄漏块，跳过本行
+    if (/^问题：「请.{0,40}(按以下结构输出|请深度分析|请生成)/.test(line)) {
+      inLeakBlock = true;
+      continue;
+    }
+    if (inLeakBlock) {
+      // 泄漏块内：跳过模板说明行、畸形 **【 残片、空行
+      if (!line) continue;
+      if (/^\*\*【.+?】.*?\*\*$/.test(line)) {
+        inLeakBlock = false; // 遇到合法小节标题：结束泄漏块，并保留该行往下走
+      } else if (/^\*\*【/.test(line)) {
+        inLeakBlock = false; continue; // 畸形残片标题：丢弃
+      } else if (/^(用一句话|一句话定性|命宫主星|官禄宫主星|夫妻宫主星|疾厄宫星曜|相关宫位|当下10年|当下健康|具体|适合的方向|结合倪海厦|财、官、迁|积蓄能力|财富来源|当下财运|当下10年感情)/.test(line)) {
+        continue; // 模板说明行：丢弃
+      } else if (/^当下」$/.test(line) || /^」$/.test(line)) {
+        inLeakBlock = false; continue;
+      } else {
+        inLeakBlock = false; // 其它行正常保留
+      }
+    }
+    // 合法小节标题 **【xxx】** 必须保留；只有未闭合的畸形残片才丢弃。
+    // 合法：以 **【 开头、含 】、以 ** 结尾。畸形：如 **【」 / **【当」（截断提示词）
+    const isSectionTitle = /^\*\*【.+?】.*?\*\*$/.test(line);
+    const isMalformed = /^\*\*【/.test(line) && !isSectionTitle && !line.includes('】');
+    if (isMalformed || /^问题：「请/.test(line) || /^当下」$/.test(line)) continue;
+    out.push(raw);
+  }
+  return out.join('\n');
 }
 
 interface Section { title: string; texts: string[] }
@@ -180,9 +219,10 @@ interface Section { title: string; texts: string[] }
 function groupSections(messages: ReportMessage[], legacy?: string): Section[] {
   const buckets = new Map<string, string[]>();
   const push = (topic: string, text: string) => {
-    if (isDiscardable(text)) return;
+    const cleaned = stripPromptLeakage(text).trim();
+    if (isDiscardable(cleaned)) return;
     const arr = buckets.get(topic) ?? [];
-    arr.push(text.trim());
+    arr.push(cleaned);
     buckets.set(topic, arr);
   };
 

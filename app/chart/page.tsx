@@ -71,20 +71,23 @@ export default function ChartPage() {
   /**
    * 单主题解读：调 /api/interpret，解析 SSE 拿完整文本。
    * 每个主题是独立请求，避免"一个请求里跑 6 个主题"触发 Vercel 300 秒网关超时。
+   * 通过响应头 X-AI-Fallback 判断是否走了本地兜底，供上层重试。
    */
   const fetchOneTopic = async (
     ziweiChart: ZiweiChart,
     topic: TopicKey,
-  ): Promise<{ role: 'assistant'; content: string; topic: string }> => {
+  ): Promise<{ role: 'assistant'; content: string; topic: string; fallback: boolean }> => {
     const res = await fetch('/api/interpret', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chart: ziweiChart,
+        topic,
         messages: [{ role: 'user', content: TOPIC_PROMPTS[topic] }],
       }),
     });
     if (!res.ok || !res.body) throw new Error(`${topic} 解读失败`);
+    const fallback = res.headers.get('X-AI-Fallback') === 'yes';
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let text = '';
@@ -102,39 +105,50 @@ export default function ChartPage() {
         } catch { /* 忽略非 JSON 心跳行 */ }
       }
     }
-    return { role: 'assistant', content: text.trim(), topic };
+    const content = text.trim();
+    if (!content) throw new Error(`${topic} 解读为空`);
+    return { role: 'assistant', content, topic, fallback };
+  };
+
+  /** 单主题「串行 + 重试」包装：走兜底或失败时最多再试 2 次，尽量让每章都命中真 AI */
+  const fetchOneTopicWithRetry = async (
+    ziweiChart: ZiweiChart,
+    topic: TopicKey,
+  ): Promise<{ role: 'assistant'; content: string; topic: string }> => {
+    let last: { role: 'assistant'; content: string; topic: string } | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetchOneTopic(ziweiChart, topic);
+        last = { role: 'assistant', content: r.content, topic: r.topic };
+        // 真 AI 命中即采用；兜底内容留作最后一次失败时的保底
+        if (!r.fallback) return last;
+      } catch { /* 失败进入下一次重试 */ }
+      if (attempt < 2) await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+    }
+    // 三次都走兜底/失败：用最后一次的兜底内容（保证章节不缺），由报告端渲染
+    return last ?? { role: 'assistant', content: '', topic };
   };
 
   /**
-   * 一键生成：前端并发跑 6 主题（并发 2 防限流）→ 报告接口排版 → PDF 直接下载。
+   * 一键生成：前端逐个跑 6 主题（串行 + 重试，杜绝免费模型限流）→ 报告接口排版 → PDF 直接下载。
    * 不依赖用户逐个点主题，也不走"打印→另存为"。
    */
   const generateFullReport = async (asPdf: boolean) => {
     if (!chart || fullRunning || downloading || interpreting) return;
     setFullRunning(true);
-    setProgress('正在生成六大主题解读（约 1–3 分钟）…');
+    setProgress('正在生成六大主题解读（逐个进行，约 2–4 分钟）…');
     try {
-      // 1) 前端并发 6 主题，并发度 2（每主题独立请求，互不拖累）
+      // 1) 串行逐个生成：每主题独立请求 + 失败重试，避开并发限流
       const ziweiChart = chart;
-      const results: { role: 'assistant'; content: string; topic: string }[] = new Array(TOPICS.length);
-      let next = 0;
-      let doneCount = 0;
-      await Promise.all(
-        Array.from({ length: 2 }, async () => {
-          while (next < TOPICS.length) {
-            const idx = next++;
-            const key = TOPICS[idx].key;
-            try {
-              results[idx] = await fetchOneTopic(ziweiChart, key);
-            } catch {
-              // 单主题失败不拖垮整篇：用空内容占位，报告接口会跳过
-              results[idx] = { role: 'assistant', content: '', topic: key };
-            }
-            doneCount++;
-            setProgress(`解读进度 ${doneCount}/${TOPICS.length}：${TOPICS[idx].label}`);
-          }
-        }),
-      );
+      const results: { role: 'assistant'; content: string; topic: string }[] = [];
+      for (let idx = 0; idx < TOPICS.length; idx++) {
+        const key = TOPICS[idx].key;
+        setProgress(`解读进度 ${idx + 1}/${TOPICS.length}：${TOPICS[idx].label}…`);
+        const r = await fetchOneTopicWithRetry(ziweiChart, key);
+        results.push(r);
+        // 主题之间留间隔，进一步降低触发限流的概率
+        if (idx < TOPICS.length - 1) await new Promise(res => setTimeout(res, 800));
+      }
       const messages = results.filter(m => m.content.trim());
       if (!messages.length) throw new Error('六大主题解读全部失败，请稍后重试');
       setProgress(`解读完成 ${messages.length}/${TOPICS.length} 章，正在排版…`);
