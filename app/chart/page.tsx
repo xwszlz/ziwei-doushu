@@ -19,21 +19,30 @@ import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [selectedPalace, setSelectedPalace] = useState<Palace | null>(null);
+  // 新：携带 topic 的结构化解读，交给报告接口按固定主题顺序重排
+  const [reportMessages, setReportMessages] = useState<{ role: string; content: string; topic?: string }[]>([]);
+  // 兼容旧逻辑保留 interpretation（不再用于拼报告，仅占位以便回滚）
   const [interpretation, setInterpretation] = useState('');
   const [downloading, setDownloading] = useState(false);
+  const [interpreting, setInterpreting] = useState(false);
 
-  const handleMessagesChange = useCallback((msgs: { role: string; content: string }[]) => {
+  const handleMessagesChange = useCallback((msgs: { role: string; content: string; topic?: string }[]) => {
+    setReportMessages(msgs);
     setInterpretation(msgs.filter(m => m.role === 'assistant').map(m => m.content).join('\n\n---\n\n'));
   }, []);
 
+  const handleBusyChange = useCallback((busy: boolean) => {
+    setInterpreting(busy);
+  }, []);
+
   const downloadReport = async () => {
-    if (!chart || downloading) return;
+    if (!chart || downloading || interpreting) return;
     setDownloading(true);
     try {
       const res = await fetch('/api/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart, interpretation }),
+        body: JSON.stringify({ chart, messages: reportMessages, interpretation }),
       });
       if (!res.ok) throw new Error('报告生成失败');
       const blob = await res.blob();
@@ -75,7 +84,7 @@ export default function ChartPage() {
       <div style={{ display: 'flex', gap: 10, marginBottom: 16, alignItems: 'center' }}>
         <button
           type="button"
-          onClick={() => { setChart(null); setSelectedPalace(null); setInterpretation(''); }}
+          onClick={() => { setChart(null); setSelectedPalace(null); setInterpretation(''); setReportMessages([]); }}
           style={{
             padding: '6px 14px', cursor: 'pointer',
             border: '1px solid #ccc', borderRadius: 8, background: 'transparent',
@@ -86,18 +95,21 @@ export default function ChartPage() {
         <button
           type="button"
           onClick={downloadReport}
-          disabled={downloading}
+          disabled={downloading || interpreting}
+          title={interpreting ? '解读生成中，请稍候再下载' : '按固定章节顺序生成完整报告'}
           style={{
-            padding: '6px 14px', cursor: downloading ? 'not-allowed' : 'pointer',
+            padding: '6px 14px', cursor: (downloading || interpreting) ? 'not-allowed' : 'pointer',
             border: '1px solid #b48a3a', borderRadius: 8,
             background: 'rgba(180,138,58,0.08)', color: '#8a6620',
-            opacity: downloading ? 0.6 : 1,
+            opacity: (downloading || interpreting) ? 0.6 : 1,
           }}
         >
-          {downloading ? '生成中…' : '⬇ 下载命盘报告'}
+          {downloading ? '生成中…' : interpreting ? '解读生成中…' : '⬇ 下载命盘报告'}
         </button>
         <span style={{ fontSize: 12, color: '#999' }}>
-          下载 HTML 后可用浏览器「打印 → 另存为 PDF」
+          {interpreting
+            ? '解读完成后即可下载，报告按 命格→性格→事业→财运→感情→健康 固定顺序排版'
+            : '下载 HTML 后可用浏览器「打印 → 另存为 PDF」'}
         </span>
       </div>
 
@@ -108,7 +120,7 @@ export default function ChartPage() {
         }}
       >
         <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
-        <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} />
+        <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} />
       </div>
     </main>
   );

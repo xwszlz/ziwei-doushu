@@ -8,6 +8,8 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   hidden?: boolean; // don't show user bubble for auto/topic messages
+  /** 解读所属主题，用于报告按固定顺序重排（不影响显示） */
+  topic?: string;
 }
 
 interface SelectedSiHua {
@@ -21,7 +23,9 @@ interface InsightPanelProps {
   selectedPalace?: Palace | null;
   selectedSiHua?: SelectedSiHua | null;
   /** 可选：解读文字变化时通知父组件（用于报告下载）。不影响既有行为。 */
-  onMessagesChange?: (messages: { role: 'user' | 'assistant'; content: string }[]) => void;
+  onMessagesChange?: (messages: { role: 'user' | 'assistant'; content: string; topic?: string }[]) => void;
+  /** 可选：正在生成解读时通知父组件，用于禁用下载按钮。不影响既有行为。 */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const TOPICS = [
@@ -184,7 +188,7 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   );
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange }: InsightPanelProps) {
+export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -200,8 +204,13 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onM
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
   useEffect(() => {
-    onMessagesChange?.(messages.map(m => ({ role: m.role, content: m.content })));
+    onMessagesChange?.(messages.map(m => ({ role: m.role, content: m.content, topic: m.topic })));
   }, [messages, onMessagesChange]);
+
+  // 生成状态变化时通知父组件（下载按钮据此禁用，避免抓到半截内容）
+  useEffect(() => {
+    onBusyChange?.(loading);
+  }, [loading, onBusyChange]);
 
   // Auto-scroll
   useEffect(() => {
@@ -214,7 +223,7 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onM
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
-    sendMessage(TOPIC_PROMPTS.overview, true);
+    sendMessage(TOPIC_PROMPTS.overview, true, 'overview');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Inject palace analysis when palace selected
@@ -242,7 +251,7 @@ ${selectedPalace.name}在命盘中的意义，以及这种星曜配置的整体�
 **【实际建议】**
 基于此宫的具体建议。`;
 
-    sendMessage(prompt, true);
+    sendMessage(prompt, true, `palace:${selectedPalace.name}`);
   }, [selectedPalace]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 注入四化飞化分析
@@ -276,10 +285,10 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
 **【实际建议】**
 基于此四化的具体可操作建议。`;
 
-    sendMessage(prompt, true);
+    sendMessage(prompt, true, 'sihua');
   }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[]) => {
+  const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[], topic: string) => {
     try {
       const res = await fetch('/api/interpret', {
         method: 'POST',
@@ -294,7 +303,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       const decoder = new TextDecoder();
       let assistantText = '';
 
-      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: '', topic }]);
 
       while (true) {
         const { done, value } = await reader.read();
@@ -309,7 +318,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
             assistantText += delta;
             setMessages(prev => {
               const updated = [...prev];
-              updated[updated.length - 1] = { role: 'assistant', content: assistantText };
+              updated[updated.length - 1] = { role: 'assistant', content: assistantText, topic };
               return updated;
             });
           } catch { /* skip */ }
@@ -324,12 +333,12 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
     }
   };
 
-  const sendMessage = (text: string, hidden = false) => {
+  const sendMessage = (text: string, hidden = false, topic = 'custom') => {
     if (!text.trim() || loadingRef.current) return;
     loadingRef.current = true;
     setLoading(true);
 
-    const userMsg: Message = { role: 'user', content: text, hidden };
+    const userMsg: Message = { role: 'user', content: text, hidden, topic };
     // Capture current messages synchronously via ref (avoids stale closure)
     const apiMessages = [...messagesRef.current, userMsg].map(m => ({
       role: m.role,
@@ -338,13 +347,13 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
-    streamResponse(apiMessages);
+    streamResponse(apiMessages, topic);
   };
 
   const handleTopicClick = (topicKey: string) => {
     if (loadingRef.current) return;
     setActiveTopic(topicKey);
-    sendMessage(TOPIC_PROMPTS[topicKey], true);
+    sendMessage(TOPIC_PROMPTS[topicKey], true, topicKey);
   };
 
   const handleSend = () => {
