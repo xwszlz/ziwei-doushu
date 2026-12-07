@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace } from '@/lib/ziwei/types';
 import type { TimeView } from './TimeNav';
@@ -25,8 +25,10 @@ interface InsightPanelProps {
   selectedSiHua?: SelectedSiHua | null;
   /** 可选：解读文字变化时通知父组件（用于报告下载）。不影响既有行为。 */
   onMessagesChange?: (messages: { role: 'user' | 'assistant'; content: string; topic?: string }[]) => void;
-  /** 可选：正在生成解读时通知父组件，用于禁用下载按钮。不影响既有行为。 */
+  /** 可选：正在生成解读时通知父组件，仅用于状态提示（不再锁顶部按钮）。 */
   onBusyChange?: (busy: boolean) => void;
+  /** 父组件（一键生成）递增此值以取消侧栏正在进行的解读，避免并发打爆限流。 */
+  cancelSignal?: number;
 }
 
 
@@ -83,13 +85,15 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   );
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange }: InsightPanelProps) {
+export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange, cancelSignal = 0 }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTopic, setActiveTopic] = useState<string>('overview');
   const messagesRef = useRef<Message[]>([]); // always-current copy for closures
   const loadingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoLoaded = useRef(false);
   const lastPalaceBranch = useRef<number | undefined>(undefined);
   const lastSiHuaKey = useRef<string | undefined>(undefined);
@@ -102,10 +106,35 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onM
     onMessagesChange?.(messages.map(m => ({ role: m.role, content: m.content, topic: m.topic })));
   }, [messages, onMessagesChange]);
 
-  // 生成状态变化时通知父组件（下载按钮据此禁用，避免抓到半截内容）
+  // 生成状态变化时通知父组件（仅状态提示，不再锁顶部按钮）
   useEffect(() => {
     onBusyChange?.(loading);
   }, [loading, onBusyChange]);
+
+  /** 取消当前解读：一键生成启动 / 用户点取消 / watchdog 超时 */
+  const cancelCurrent = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    if (watchdogRef.current) {
+      clearTimeout(watchdogRef.current);
+      watchdogRef.current = null;
+    }
+    loadingRef.current = false;
+    setLoading(false);
+  }, []);
+
+  // 父组件递增 cancelSignal 时中断侧栏请求（一键生成要独占 AI 通道）
+  const lastCancelSignal = useRef(cancelSignal);
+  useEffect(() => {
+    if (cancelSignal === lastCancelSignal.current) return;
+    lastCancelSignal.current = cancelSignal;
+    cancelCurrent();
+  }, [cancelSignal, cancelCurrent]);
+
+  // 卸载时兜底清理，避免请求挂死
+  useEffect(() => () => cancelCurrent(), [cancelCurrent]);
 
   // Auto-scroll
   useEffect(() => {
@@ -183,12 +212,17 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
     sendMessage(prompt, true, 'sihua');
   }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[], topic: string) => {
+  const streamResponse = async (
+    apiMessages: { role: 'user' | 'assistant'; content: string }[],
+    topic: string,
+    controller: AbortController,
+  ) => {
     try {
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chart, topic, messages: apiMessages }),
+        signal: controller.signal,
       });
       if (res.status === 404) throw new Error('api-missing');
       if (!res.ok) throw new Error('请求失败');
@@ -228,9 +262,16 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       }
       if (buffer.trim()) applyLine(buffer);
     } catch (e) {
+      // 主动取消（一键生成接管 / 用户取消 / 超时）不算失败，不追加报错气泡
+      if (controller.signal.aborted) return;
       const missing = e instanceof Error && e.message === 'api-missing';
       setMessages(prev => [...prev, { role: 'assistant', content: missing ? '开源版不含 AI 解读接口（/api/interpret），需要你自己实现后才能用，详见 README「快速开始」。排盘本身不需要任何 API Key。' : '解读失败，请稍后重试。' }]);
     } finally {
+      if (watchdogRef.current) {
+        clearTimeout(watchdogRef.current);
+        watchdogRef.current = null;
+      }
+      if (abortRef.current === controller) abortRef.current = null;
       setLoading(false);
       loadingRef.current = false;
     }
@@ -250,7 +291,16 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
-    streamResponse(apiMessages, topic);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    // Ultra 正常一章约 4-5 分钟；12 分钟仍无响应就自动放手，杜绝"永远转圈、按钮全灰"。
+    watchdogRef.current = setTimeout(() => {
+      if (!loadingRef.current) return;
+      setMessages(prev => [...prev, { role: 'assistant', content: '本次解读超时已自动取消，可重试或直接使用顶部「一键生成完整报告」。' }]);
+      cancelCurrent();
+    }, 12 * 60 * 1000);
+    streamResponse(apiMessages, topic, controller);
   };
 
   const handleTopicClick = (topicKey: TopicKey) => {
@@ -288,6 +338,16 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
             );
           })}
         </div>
+        {loading && (
+          <button
+            type="button"
+            onClick={cancelCurrent}
+            className="mt-1.5 w-full py-1 text-[10px] rounded-lg transition-colors"
+            style={{ border: '1px solid rgba(200,60,60,0.35)', color: '#c66', background: 'rgba(200,60,60,0.06)' }}
+          >
+            ■ 取消本次解读（顶部一键生成会自动取消）
+          </button>
+        )}
       </div>
 
       {/* ── Messages ── */}

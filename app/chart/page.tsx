@@ -31,6 +31,9 @@ export default function ChartPage() {
   const [progress, setProgress] = useState('');
   // 一键生成可能长时间重试；用户可随时点"停止生成"中断，避免死等
   const stopRef = useRef(false);
+  // 侧栏 InsightPanel 挂载时会自动生成「命格总览」，Ultra 模型一度要 4 分钟以上。
+  // 期间侧栏 loading=true 会把顶部所有按钮一起锁死。点一键生成时发这个信号取消侧栏请求。
+  const [panelCancelSignal, setPanelCancelSignal] = useState(0);
 
   const handleMessagesChange = useCallback((msgs: { role: string; content: string; topic?: string }[]) => {
     setReportMessages(msgs);
@@ -185,8 +188,10 @@ export default function ChartPage() {
    * 任一章不合格就原地重试，绝不带着空壳往下走、绝不静默塞兜底。
    */
   const generateFullReport = async (asPdf: boolean) => {
-    if (!chart || fullRunning || downloading || interpreting) return;
+    // 侧栏正在自动解读不再阻塞一键生成：先取消侧栏请求，再独占解读通道。
+    if (!chart || fullRunning || downloading) return;
     stopRef.current = false;
+    setPanelCancelSignal(n => n + 1);
     setFullRunning(true);
     setProgress('正在生成六大主题解读（逐个进行，每章合格才继续；网络慢时会持续重试）…');
     try {
@@ -255,7 +260,10 @@ export default function ChartPage() {
     }
   };
 
-  const busy = downloading || interpreting || fullRunning;
+  // 顶部按钮只被「下载中 / 一键生成中」锁住。
+  // 侧栏单个主题解读（interpreting）不再锁按钮：Ultra 一章要数分钟，
+  // 否则用户一进页面就看到所有按钮灰掉、以为坏了；点一键会主动取消侧栏任务。
+  const busy = downloading || fullRunning;
 
   // ── 未起盘：展示出生信息表单 ──
   if (!chart) {
@@ -345,7 +353,9 @@ export default function ChartPage() {
         </button>
       </div>
       <div style={{ fontSize: 12, color: '#999', marginBottom: 12, minHeight: 16 }}>
-        {progress || '一键生成：无需逐个点主题，自动出齐 命格→性格→事业→财运→感情→健康 六章；PDF 直接下载。'}
+        {progress || (interpreting
+          ? '侧栏正在解读「命格总览」（Ultra 模型可能需要几分钟）；顶部按钮可随时点击，点一键生成会自动取消侧栏任务。'
+          : '一键生成：无需逐个点主题，自动出齐 命格→性格→事业→财运→感情→健康 六章；PDF 直接下载。')}
       </div>
 
       <div
@@ -355,7 +365,7 @@ export default function ChartPage() {
         }}
       >
         <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
-        <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} />
+        <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} cancelSignal={panelCancelSignal} />
       </div>
     </main>
   );
