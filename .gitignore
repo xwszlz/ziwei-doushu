@@ -8,3 +8,15 @@ dist/
 .DS_Store
 node_modules
 research/
+
+# 测试与调试产物：脚本可跟踪，运行产物不入库
+.gate-*.log
+.gate-state.json
+.gate-*.txt
+.probe-*.txt
+.probe-headers.txt
+.online-*.txt
+.local-*.txt
+.or-test.json
+.server.log
+*.bak.html
