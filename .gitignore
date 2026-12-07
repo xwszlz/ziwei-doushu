@@ -20,3 +20,5 @@ research/
 .or-test.json
 .server.log
 *.bak.html
+.bat-test.log
+.verify-*.log
