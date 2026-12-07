@@ -16,14 +16,16 @@ import {
 import {
   getRemoteChain,
   resolveWithFallback,
+  LAST_RESOLVE_ERROR,
   type ChatMessage,
 } from '@/lib/ai/provider';
 import { generateLocalInterpretation } from '@/lib/ai/local-interpret';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-// OpenRouter 免费模型单次解读实测 40-50 秒；Pro 版上限 800 秒，这里留 300 秒足够。
-export const maxDuration = 300;
+// 用户要求"时间服从质量"：Ultra 550B 在累积上下文下单章可达 200–300 秒。
+// Vercel Pro 单请求上限 800 秒，这里设 700 秒。
+export const maxDuration = 700;
 
 const MAX_MESSAGES = 40;
 const MAX_CONTENT = 12_000;
@@ -98,6 +100,7 @@ export async function POST(req: NextRequest) {
       'X-AI-Provider': providerId,
       'X-AI-Provider-Name': encodeURIComponent(providerName),
       'X-AI-Fallback': resolved ? 'no' : 'yes',
+      'X-AI-Diag': encodeURIComponent(resolved ? '' : LAST_RESOLVE_ERROR).slice(0, 500),
     },
   });
 }
