@@ -24,11 +24,23 @@ const output = ts.transpileModule(source, {
 const exports: { default?: () => React.ReactElement } = {};
 let stateIndex = 0;
 const state = [chart, null];
+// useRef 必须返回稳定对象，且按调用序号复用，否则重渲染会丢失 ref.current
+const refs: unknown[] = [];
+let refIndex = 0;
 const stubRequire = (name: string) => {
-  if (name === 'react') return { ...React, useState: (initial: unknown) => {
-    const i = stateIndex++;
-    return [i < state.length ? state[i] : typeof initial === 'function' ? initial() : initial, () => {}];
-  } };
+  if (name === 'react') return {
+    ...React,
+    useState: (initial: unknown) => {
+      const i = stateIndex++;
+      return [i < state.length ? state[i] : typeof initial === 'function' ? initial() : initial, () => {}];
+    },
+    useCallback: (fn: unknown) => fn,
+    useRef: (initial: unknown) => {
+      const i = refIndex++;
+      if (i >= refs.length) refs[i] = { current: initial };
+      return refs[i];
+    },
+  };
   if (name === '@/components/ChartBoard') return { default: ChartBoard };
   if (name === '@/components/InsightPanel') return { default: InsightPanel };
   if (name === '@/components/TimeNav') return { default: TimeNav };
