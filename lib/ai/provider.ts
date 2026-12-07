@@ -242,10 +242,15 @@ export async function collectChat(
   signal?: AbortSignal,
 ): Promise<string> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 120_000);
+  // Nemotron 等推理模型在完整盘面事实 + 累积上下文下，单次可跑 2 分钟以上。
+  // Vercel Pro 的 maxDuration=300s，这里给 240s，留 60s 给接口自身排版与网络抖动。
+  const timeoutMs = Number(process.env.AI_REQUEST_TIMEOUT_MS || 240_000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
   signal?.addEventListener('abort', onAbort);
   try {
+    const effort = process.env.OPENROUTER_REASONING_EFFORT?.trim().toLowerCase();
+    const reasoning = effort && ['low', 'medium', 'high'].includes(effort) ? { reasoning: { effort } } : {};
     const res = await fetch(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -253,7 +258,14 @@ export async function collectChat(
         Authorization: `Bearer ${config.apiKey}`,
         ...(config.headers ?? {}),
       },
-      body: JSON.stringify({ model: config.model, messages, stream: false, temperature: 0.7, max_tokens: 8192 }),
+      body: JSON.stringify({
+        model: config.model,
+        messages,
+        stream: false,
+        temperature: 0.7,
+        max_tokens: Number(process.env.AI_MAX_TOKENS || 8192),
+        ...reasoning,
+      }),
       signal: controller.signal,
     });
     if (!res.ok) {

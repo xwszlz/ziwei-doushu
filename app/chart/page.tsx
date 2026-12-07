@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import BirthForm from '@/components/BirthForm';
 import ChartBoard from '@/components/ChartBoard';
 import InsightPanel from '@/components/InsightPanel';
@@ -29,6 +29,8 @@ export default function ChartPage() {
   const [interpreting, setInterpreting] = useState(false);
   const [fullRunning, setFullRunning] = useState(false);
   const [progress, setProgress] = useState('');
+  // 一键生成可能长时间重试；用户可随时点"停止生成"中断，避免死等
+  const stopRef = useRef(false);
 
   const handleMessagesChange = useCallback((msgs: { role: string; content: string; topic?: string }[]) => {
     setReportMessages(msgs);
@@ -70,20 +72,24 @@ export default function ChartPage() {
 
   /**
    * 单主题解读：调 /api/interpret，解析 SSE 拿完整文本。
-   * 每个主题是独立请求，避免"一个请求里跑 6 个主题"触发 Vercel 300 秒网关超时。
-   * 通过响应头 X-AI-Fallback 判断是否走了本地兜底，供上层重试。
+   * 与「逐个点击」完全同源：conversation 是累积的全部历史消息，
+   * 每次请求都带上它，上下文越滚越大 —— 这正是逐个点内容丰富、一键空洞的根因差异。
+   * 通过响应头 X-AI-Fallback 判断是否走了本地兜底，供质量门禁使用。
    */
   const fetchOneTopic = async (
     ziweiChart: ZiweiChart,
     topic: TopicKey,
+    conversation: { role: string; content: string }[],
   ): Promise<{ role: 'assistant'; content: string; topic: string; fallback: boolean }> => {
+    const prompt = TOPIC_PROMPTS[topic];
+    const apiMessages = [...conversation, { role: 'user', content: prompt }];
     const res = await fetch('/api/interpret', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chart: ziweiChart,
         topic,
-        messages: [{ role: 'user', content: TOPIC_PROMPTS[topic] }],
+        messages: apiMessages,
       }),
     });
     if (!res.ok || !res.body) throw new Error(`${topic} 解读失败`);
@@ -91,11 +97,15 @@ export default function ChartPage() {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let text = '';
+    let buffer = '';
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      for (const line of chunk.split('\n')) {
+      buffer += decoder.decode(value ?? new Uint8Array(), { stream: true });
+      // 半行必须留到下一个 chunk 拼接，否则 JSON 被切断整段丢失
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const raw of lines) {
+        const line = raw.trim();
         if (!line.startsWith('data: ')) continue;
         const data = line.slice(6).trim();
         if (data === '[DONE]') continue;
@@ -104,54 +114,102 @@ export default function ChartPage() {
           text += delta;
         } catch { /* 忽略非 JSON 心跳行 */ }
       }
+      if (done) break;
+    }
+    if (buffer.trim().startsWith('data: ')) {
+      const data = buffer.trim().slice(6).trim();
+      if (data !== '[DONE]') {
+        try { text += JSON.parse(data).delta?.text ?? ''; } catch { /* ignore */ }
+      }
     }
     const content = text.trim();
     if (!content) throw new Error(`${topic} 解读为空`);
     return { role: 'assistant', content, topic, fallback };
   };
 
-  /** 单主题「串行 + 重试」包装：走兜底或失败时最多再试 2 次，尽量让每章都命中真 AI */
-  const fetchOneTopicWithRetry = async (
-    ziweiChart: ZiweiChart,
-    topic: TopicKey,
-  ): Promise<{ role: 'assistant'; content: string; topic: string }> => {
-    let last: { role: 'assistant'; content: string; topic: string } | null = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const r = await fetchOneTopic(ziweiChart, topic);
-        last = { role: 'assistant', content: r.content, topic: r.topic };
-        // 真 AI 命中即采用；兜底内容留作最后一次失败时的保底
-        if (!r.fallback) return last;
-      } catch { /* 失败进入下一次重试 */ }
-      if (attempt < 2) await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
-    }
-    // 三次都走兜底/失败：用最后一次的兜底内容（保证章节不缺），由报告端渲染
-    return last ?? { role: 'assistant', content: '', topic };
+  /**
+   * 质量门禁：判断一段解读是否"合格可用"。
+   * 合格标准（对应逐个点时人眼判断）：
+   *  1. 必须命中真 AI（非本地兜底）
+   *  2. 字数达标（真 AI 单章通常 800+ 字，兜底很短）
+   *  3. 至少 2 个实质小节标题 **【xxx】**
+   *  4. 无提示词回显残片（"按以下结构输出""用一句话概括"等）
+   * 不合格 → 重试，绝不把兜底/空壳内容塞进报告。
+   */
+  const isContentGood = (content: string, fallback: boolean): boolean => {
+    if (fallback) return false;
+    // 质量优先：正文至少 1200 字、至少 4 个实质小节（对应系统提示里"每章≥1500字"的要求）
+    if (content.length < 1200) return false;
+    const sections = (content.match(/\*\*【[^】]{2,}】\*\*/g) || []).length;
+    if (sections < 4) return false;
+    if (/按以下结构输出|请生成命格总览|请深度分析|请分析健康|用一句话概括这个命盘/.test(content)) return false;
+    return true;
   };
 
   /**
-   * 一键生成：前端逐个跑 6 主题（串行 + 重试，杜绝免费模型限流）→ 报告接口排版 → PDF 直接下载。
-   * 不依赖用户逐个点主题，也不走"打印→另存为"。
+   * 单主题「质量门禁 + 重试」：不合格就一直重试，不往下走。
+   * 每次重试间隔递增，降低免费模型限流概率；最多 MAX 次后抛错（由上层决定如何提示），
+   * 绝不静默塞兜底 —— 这是用户明确要求的"不符合就一直在等，不往下进行"。
+   */
+  const fetchOneTopicWithRetry = async (
+    ziweiChart: ZiweiChart,
+    topic: TopicKey,
+    conversation: { role: string; content: string }[],
+  ): Promise<{ role: 'assistant'; content: string; topic: string }> => {
+    // 用户要求：不合格就一直等，不往下走。上限设很大（等价于无限重试），
+    // 退避封顶 15s，避免免费模型限流时把请求打爆；用户可随时点"停止生成"中断。
+    const MAX_RETRY = 100;
+    let lastContent = '';
+    for (let attempt = 0; attempt < MAX_RETRY; attempt++) {
+      if (stopRef.current) throw new Error('已手动停止生成');
+      try {
+        const r = await fetchOneTopic(ziweiChart, topic, conversation);
+        lastContent = r.content;
+        if (isContentGood(r.content, r.fallback)) {
+          return { role: 'assistant', content: r.content, topic: r.topic };
+        }
+        console.warn(`[门禁] ${topic} 第 ${attempt + 1} 次不合格（fallback=${r.fallback}, len=${r.content.length}），重试…`);
+      } catch (e) {
+        console.warn(`[门禁] ${topic} 第 ${attempt + 1} 次失败：`, e);
+      }
+      if (attempt < MAX_RETRY - 1) {
+        await new Promise(res => setTimeout(res, Math.min(2000 * (attempt + 1), 15_000)));
+      }
+    }
+    // 理论不会到达（100 次 ≈ 数小时）；真到了就明确报错，绝不塞兜底
+    throw new Error(`${topic} 连续 ${MAX_RETRY} 次未生成合格内容${lastContent ? `（最后长度 ${lastContent.length}）` : ''}`);
+  };
+
+  /**
+   * 一键生成：完全复刻"逐个点击"——串行 + 累积上下文 + 质量门禁 → 报告排版 → 下载。
+   * 任一章不合格就原地重试，绝不带着空壳往下走、绝不静默塞兜底。
    */
   const generateFullReport = async (asPdf: boolean) => {
     if (!chart || fullRunning || downloading || interpreting) return;
+    stopRef.current = false;
     setFullRunning(true);
-    setProgress('正在生成六大主题解读（逐个进行，约 2–4 分钟）…');
+    setProgress('正在生成六大主题解读（逐个进行，每章合格才继续；网络慢时会持续重试）…');
     try {
-      // 1) 串行逐个生成：每主题独立请求 + 失败重试，避开并发限流
       const ziweiChart = chart;
+      // 累积对话链：与 InsightPanel.sendMessage 的 [...messagesRef.current, userMsg] 同源。
+      // 每章把「prompt + AI 回答」都追加，下一章带着全部历史请求 —— 上下文越滚越丰富。
+      const conversation: { role: string; content: string }[] = [];
       const results: { role: 'assistant'; content: string; topic: string }[] = [];
       for (let idx = 0; idx < TOPICS.length; idx++) {
         const key = TOPICS[idx].key;
-        setProgress(`解读进度 ${idx + 1}/${TOPICS.length}：${TOPICS[idx].label}…`);
-        const r = await fetchOneTopicWithRetry(ziweiChart, key);
+        const label = TOPICS[idx].label;
+        const prompt = TOPIC_PROMPTS[key];
+        setProgress(`解读进度 ${idx + 1}/${TOPICS.length}：${label}（逐章校验，合格才继续）…`);
+        const r = await fetchOneTopicWithRetry(ziweiChart, key, conversation);
         results.push(r);
-        // 主题之间留间隔，进一步降低触发限流的概率
-        if (idx < TOPICS.length - 1) await new Promise(res => setTimeout(res, 800));
+        // 关键：把这一问一答追加进累积链，供后续主题使用（等价于逐个点击的历史）
+        conversation.push({ role: 'user', content: prompt });
+        conversation.push({ role: 'assistant', content: r.content });
+        if (idx < TOPICS.length - 1) await new Promise(res => setTimeout(res, 1000));
       }
       const messages = results.filter(m => m.content.trim());
-      if (!messages.length) throw new Error('六大主题解读全部失败，请稍后重试');
-      setProgress(`解读完成 ${messages.length}/${TOPICS.length} 章，正在排版…`);
+      if (messages.length !== TOPICS.length) throw new Error('部分主题未生成合格内容，请重试');
+      setProgress(`解读完成 ${messages.length}/${TOPICS.length} 章（全部合格），正在排版…`);
 
       // 2) 报告接口排版成 HTML 字符串
       const reportRes = await fetch('/api/report', {
@@ -258,6 +316,19 @@ export default function ChartPage() {
         >
           ⬇ 一键生成完整报告（HTML）
         </button>
+        {fullRunning && (
+          <button
+            type="button"
+            onClick={() => { stopRef.current = true; setProgress('正在停止…当前章节结束后立即中断'); }}
+            style={{
+              padding: '7px 16px', cursor: 'pointer',
+              border: '1px solid #c44', borderRadius: 8,
+              background: 'rgba(200,60,60,0.10)', color: '#a22', fontWeight: 600,
+            }}
+          >
+            ■ 停止生成
+          </button>
+        )}
         <button
           type="button"
           onClick={downloadReport}
