@@ -24,3 +24,6 @@ research/
 .verify-*.log
 .ci-watch.log
 .export-pdf.mjs
+
+.export-pdf-onepage.mjs
+.verify-onepdf.mjs
