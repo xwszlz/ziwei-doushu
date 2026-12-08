@@ -22,3 +22,5 @@ research/
 *.bak.html
 .bat-test.log
 .verify-*.log
+.ci-watch.log
+.export-pdf.mjs
