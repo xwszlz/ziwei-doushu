@@ -27,3 +27,5 @@ research/
 
 .export-pdf-onepage.mjs
 .verify-onepdf.mjs
+.export-pdf-3y.mjs
+.verify-3y.mjs
