@@ -3,6 +3,7 @@ import { useState, useCallback, useRef } from 'react';
 import BirthForm from '@/components/BirthForm';
 import ChartBoard from '@/components/ChartBoard';
 import InsightPanel from '@/components/InsightPanel';
+import FiveDimRadar from '@/components/FiveDimRadar';
 import { generateChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 import { renderReportToPdf, downloadBlob } from '@/lib/report-pdf';
@@ -365,7 +366,10 @@ export default function ChartPage() {
         }}
       >
         <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
-        <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} cancelSignal={panelCancelSignal} />
+        <div className="flex flex-col gap-3">
+          <FiveDimRadar chart={chart} />
+          <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} cancelSignal={panelCancelSignal} />
+        </div>
       </div>
     </main>
   );
