@@ -1,9 +1,13 @@
 'use client';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace } from '@/lib/ziwei/types';
 import type { TimeView } from './TimeNav';
 import { TOPICS, TOPIC_PROMPTS, type TopicKey } from '@/lib/ai/topics';
+import { buildInterpretSystemPrompt } from '@/lib/ai/chart-facts';
+import {
+  loadByok, loadChat, saveChat, clearChat, chartFingerprint, type ChatTurn,
+} from '@/lib/ai/byok';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -19,6 +23,14 @@ interface SelectedSiHua {
   view: TimeView;
 }
 
+/** 时间维度切换上下文：由 ChartBoard 上抛，用于"解读随时序切换" */
+export interface TimeContext {
+  view: TimeView;
+  label?: string;       // 大限 / 2026流年 / 小限 等可读标签
+  anchor?: string;      // 当前落宫，如 "戌宫·丙"
+  year?: number;
+}
+
 interface InsightPanelProps {
   chart: ZiweiChart;
   selectedPalace?: Palace | null;
@@ -29,6 +41,8 @@ interface InsightPanelProps {
   onBusyChange?: (busy: boolean) => void;
   /** 父组件（一键生成）递增此值以取消侧栏正在进行的解读，避免并发打爆限流。 */
   cancelSignal?: number;
+  /** 可选：当前时间维度，变化时注入一条时序解读（topic=timeview，不进报告）。 */
+  timeContext?: TimeContext | null;
 }
 
 
@@ -85,11 +99,12 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   );
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange, cancelSignal = 0 }: InsightPanelProps) {
+export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange, cancelSignal = 0, timeContext }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTopic, setActiveTopic] = useState<string>('overview');
+  const [byokOn, setByokOn] = useState(false);
   const messagesRef = useRef<Message[]>([]); // always-current copy for closures
   const loadingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -97,14 +112,21 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onM
   const autoLoaded = useRef(false);
   const lastPalaceBranch = useRef<number | undefined>(undefined);
   const lastSiHuaKey = useRef<string | undefined>(undefined);
+  const lastTimeKey = useRef<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fp = useMemo(() => chartFingerprint(chart), [chart]);
 
   // Keep refs in sync
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
   useEffect(() => {
     onMessagesChange?.(messages.map(m => ({ role: m.role, content: m.content, topic: m.topic })));
-  }, [messages, onMessagesChange]);
+    // 对话只存本机浏览器（隐私化），过滤掉流式中的空气泡
+    if (messages.length) {
+      const complete = messages.filter(m => m.content.trim()) as ChatTurn[];
+      if (complete.length) saveChat(fp, complete);
+    }
+  }, [messages, onMessagesChange, fp]);
 
   // 生成状态变化时通知父组件（仅状态提示，不再锁顶部按钮）
   useEffect(() => {
@@ -143,12 +165,21 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onM
     }
   }, [messages]);
 
-  // Auto-generate 命格总览 on mount
+  // 读取 BYOK 状态 + 恢复本机对话；没有缓存才自动生成命格总览
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
+    const cfg = loadByok();
+    setByokOn(Boolean(cfg.enabled && cfg.apiKey && cfg.baseUrl && cfg.model));
+    const cached = loadChat(fp);
+    if (cached && cached.length) {
+      setMessages(cached);
+      messagesRef.current = cached;
+      setActiveTopic('overview');
+      return;
+    }
     sendMessage(TOPIC_PROMPTS.overview, true, 'overview');
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Inject palace analysis when palace selected
   useEffect(() => {
@@ -211,6 +242,108 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
 
     sendMessage(prompt, true, 'sihua');
   }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 时间维度切换（大限/流年/小限/流月/流日/流时）→ 注入一条时序解读
+  useEffect(() => {
+    if (!timeContext || timeContext.view === 'mingpan') return;
+    const key = `${timeContext.view}-${timeContext.label}-${timeContext.anchor ?? ''}`;
+    if (key === lastTimeKey.current) return;
+    lastTimeKey.current = key;
+    const labelText = timeContext.label || ({
+      daxian: '大限', liunian: '流年', xiaoxian: '小限',
+      liuyue: '流月', liuri: '流日', liushi: '流时', mingpan: '本命',
+    } as Record<string, string>)[timeContext.view] || '当前时段';
+    const prompt = `当前查看的时间维度是【${labelText}】${timeContext.anchor ? `，命宫落 ${timeContext.anchor}` : ''}。请基于这个时间维度下的宫位与四化叠加，用 4 个小节解读：
+
+**【本时段格局】**
+这个时间维度下命盘呈现的整体状态。
+
+**【重点宫位】**
+落宫与四化最值得关注的 2-3 个宫位及其含义。
+
+**【实际影响】**
+对事业、财运、感情或健康的具体影响（择相关者展开）。
+
+**【应对建议】**
+这个时段的行动建议。
+
+注意：文字解读不逐日/逐时变化，聚焦该时段的整体趋势即可。`;
+    sendMessage(prompt, true, 'timeview');
+  }, [timeContext]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** BYOK：从浏览器直连用户自己的 OpenAI 兼容端点，密钥不出本机 */
+  const streamByok = async (
+    apiMessages: { role: 'user' | 'assistant'; content: string }[],
+    topic: string,
+    controller: AbortController,
+  ) => {
+    const cfg = loadByok();
+    try {
+      const system = buildInterpretSystemPrompt(chart);
+      const res = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${cfg.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [
+            { role: 'system', content: system },
+            ...apiMessages.slice(-20).map(m => ({ role: m.role, content: m.content.slice(0, 12000) })),
+          ],
+          stream: true,
+          temperature: 0.7,
+          max_tokens: 4096,
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) throw new Error(`模型服务返回 ${res.status}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let assistantText = '';
+      let buffer = '';
+      setMessages(prev => [...prev, { role: 'assistant', content: '', topic }]);
+
+      const applyLine = (raw: string) => {
+        const line = raw.trim();
+        if (!line.startsWith('data:')) return;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') return;
+        try {
+          // 标准 OpenAI 兼容：choices[0].delta.content；兼容本站 delta.text
+          const json = JSON.parse(payload);
+          const delta = json.choices?.[0]?.delta?.content ?? json.delta?.text ?? '';
+          if (!delta) return;
+          assistantText += delta;
+          setMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: assistantText, topic };
+            return updated;
+          });
+        } catch { /* 心跳行忽略 */ }
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value ?? new Uint8Array(), { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+        for (const line of lines) applyLine(line);
+        if (done) break;
+      }
+      if (buffer.trim()) applyLine(buffer);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setMessages(prev => [...prev, { role: 'assistant', content: '自有模型调用失败，请检查接口地址、密钥和模型名是否正确（密钥仅存本机，不会上传）。' }]);
+    } finally {
+      if (watchdogRef.current) { clearTimeout(watchdogRef.current); watchdogRef.current = null; }
+      if (abortRef.current === controller) abortRef.current = null;
+      setLoading(false);
+      loadingRef.current = false;
+    }
+  };
 
   const streamResponse = async (
     apiMessages: { role: 'user' | 'assistant'; content: string }[],
@@ -300,8 +433,21 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       setMessages(prev => [...prev, { role: 'assistant', content: '本次解读超时已自动取消，可重试或直接使用顶部「一键生成完整报告」。' }]);
       cancelCurrent();
     }, 12 * 60 * 1000);
-    streamResponse(apiMessages, topic, controller);
+    if (byokOn) streamByok(apiMessages, topic, controller);
+    else streamResponse(apiMessages, topic, controller);
   };
+
+  /** 清空本机对话：仅清本命盘，不影响其他盘 */
+  const handleClearChat = useCallback(() => {
+    cancelCurrent();
+    clearChat(fp);
+    setMessages([]);
+    messagesRef.current = [];
+    lastPalaceBranch.current = undefined;
+    lastSiHuaKey.current = undefined;
+    lastTimeKey.current = undefined;
+    sendMessage(TOPIC_PROMPTS.overview, true, 'overview');
+  }, [fp, cancelCurrent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleTopicClick = (topicKey: TopicKey) => {
     if (loadingRef.current) return;
@@ -337,6 +483,18 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
               </button>
             );
           })}
+        </div>
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <span className="text-[9px]" style={{ color: 'var(--t-faint)' }}>
+            {byokOn ? '● 自有模型 · 密钥仅存本机' : '○ 平台模型'}
+            <span className="ml-1.5">· 对话仅存本机</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleClearChat}
+            className="text-[9px] px-1.5 py-0.5 rounded transition-colors"
+            style={{ border: '1px solid var(--t-border)', color: 'var(--t-faint)' }}
+          >清空对话</button>
         </div>
         {loading && (
           <button

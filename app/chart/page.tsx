@@ -2,8 +2,9 @@
 import { useState, useCallback, useRef } from 'react';
 import BirthForm from '@/components/BirthForm';
 import ChartBoard from '@/components/ChartBoard';
-import InsightPanel from '@/components/InsightPanel';
+import InsightPanel, { type TimeContext } from '@/components/InsightPanel';
 import FiveDimRadar from '@/components/FiveDimRadar';
+import ByokSettings from '@/components/ByokSettings';
 import { generateChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 import { renderReportToPdf, downloadBlob } from '@/lib/report-pdf';
@@ -22,6 +23,7 @@ import { TOPICS, TOPIC_PROMPTS, type TopicKey } from '@/lib/ai/topics';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [selectedPalace, setSelectedPalace] = useState<Palace | null>(null);
+  const [timeContext, setTimeContext] = useState<TimeContext | null>(null);
   // 携带 topic 的结构化解读，交给报告接口按固定主题顺序重排
   const [reportMessages, setReportMessages] = useState<{ role: string; content: string; topic?: string }[]>([]);
   // 兼容旧逻辑保留 interpretation（不再用于拼报告，仅占位以便回滚）
@@ -365,10 +367,11 @@ export default function ChartPage() {
           gap: 20, marginTop: 8, alignItems: 'start',
         }}
       >
-        <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
+        <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} onTimeContextChange={setTimeContext} />
         <div className="flex flex-col gap-3">
           <FiveDimRadar chart={chart} />
-          <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} cancelSignal={panelCancelSignal} />
+          <InsightPanel chart={chart} selectedPalace={selectedPalace} onMessagesChange={handleMessagesChange} onBusyChange={handleBusyChange} cancelSignal={panelCancelSignal} timeContext={timeContext} />
+          <ByokSettings />
         </div>
       </div>
     </main>

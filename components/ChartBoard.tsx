@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
@@ -8,12 +8,15 @@ import PalaceCell from './PalaceCell';
 import TimeNav, { getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
 import type { TimeView } from '@/lib/ziwei/time-dims';
 import { computeTimeAnchors } from '@/lib/ziwei/time-dims';
+import type { TimeContext } from './InsightPanel';
 
 interface ChartBoardProps {
   chart: ZiweiChart;
   onStarSelect?: (star: Star, palace: Palace) => void;
   onPalaceSelect?: (palace: Palace) => void;
   onSiHuaClick?: (starName: string, siHua: string, view: TimeView) => void;
+  /** 时间维度变化时上抛，供解读面板联动（纯展示，不影响排盘） */
+  onTimeContextChange?: (ctx: TimeContext | null) => void;
 }
 
 const BRANCH_GRID_POS: Record<number, [number, number]> = {
@@ -55,7 +58,7 @@ function getSanFangSiZheng(branch: number): [number, number, number, number] {
 
 const ANIMATION_ORDER = [5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4];
 
-export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick }: ChartBoardProps) {
+export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick, onTimeContextChange }: ChartBoardProps) {
   const [selectedBranch, setSelectedBranch] = useState<number | null>(null);
   const [timeView, setTimeView] = useState<TimeView>('mingpan');
   const [liunianYear, setLiunianYear] = useState<number>(new Date().getFullYear());
@@ -71,6 +74,26 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
   const anchors = computeTimeAnchors(chart, liunianYear, lunarMonth, lunarDay, hourBranch);
   const deepView = timeView === 'xiaoxian' || timeView === 'liuyue' || timeView === 'liuri' || timeView === 'liushi';
   const activeAnchor = deepView ? anchors[timeView] : null;
+
+  // 时间维度变化时上抛给解读面板（本命不上抛，避免挂载即触发）
+  useEffect(() => {
+    if (!onTimeContextChange) return;
+    if (timeView === 'mingpan') { onTimeContextChange(null); return; }
+    const ctx: TimeContext = { view: timeView, year: liunianYear };
+    if (timeView === 'daxian') {
+      const dx = chart.daXians[chart.currentDaXianIndex];
+      ctx.label = dx ? `大限 ${dx.startAge}–${dx.endAge} 岁` : '大限';
+      ctx.anchor = dx ? `${BRANCHES[dx.palaceBranch]}宫 · ${dx.palaceName}` : undefined;
+    } else if (timeView === 'liunian') {
+      ctx.label = `${liunianYear} 年流年`;
+      ctx.anchor = `${BRANCHES[(((liunianYear - 4) % 12) + 12) % 12]}宫`;
+    } else if (activeAnchor) {
+      ctx.label = anchors[timeView].label;
+      ctx.anchor = `${BRANCHES[activeAnchor.palaceBranch]}宫 · ${activeAnchor.stemName}`;
+    }
+    onTimeContextChange(ctx);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeView, liunianYear, lunarMonth, lunarDay, hourBranch, onTimeContextChange]);
 
   // 计算当前叠加四化数据（本命/大限/流年用原有口径，后四级用宫干四化）
   const currentDx = chart.daXians[chart.currentDaXianIndex];
