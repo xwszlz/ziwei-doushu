@@ -5,7 +5,9 @@ import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
 import { boshiShenName, jiangQianShenName, suiQianShenName } from '@/lib/ziwei/shier-shen';
 import PalaceCell from './PalaceCell';
-import TimeNav, { type TimeView, getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
+import TimeNav, { getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
+import type { TimeView } from '@/lib/ziwei/time-dims';
+import { computeTimeAnchors } from '@/lib/ziwei/time-dims';
 
 interface ChartBoardProps {
   chart: ZiweiChart;
@@ -57,11 +59,20 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
   const [selectedBranch, setSelectedBranch] = useState<number | null>(null);
   const [timeView, setTimeView] = useState<TimeView>('mingpan');
   const [liunianYear, setLiunianYear] = useState<number>(new Date().getFullYear());
+  // 流月/流日/流时共用的农历坐标，默认取今天
+  const [lunarMonth, setLunarMonth] = useState<number>(() => new Date().getMonth() + 1);
+  const [lunarDay, setLunarDay] = useState<number>(() => new Date().getDate());
+  const [hourBranch, setHourBranch] = useState<number>(() => Math.floor(new Date().getHours() / 2));
 
   const palaceMap: Record<number, Palace> = {};
   chart.palaces.forEach(p => { palaceMap[p.branch] = p; });
 
-  // 计算当前叠加四化数据（大限或流年）
+  // 后四级锚点（小限/流月/流日/流时）——纯函数计算，实算口径见 time-dims.ts
+  const anchors = computeTimeAnchors(chart, liunianYear, lunarMonth, lunarDay, hourBranch);
+  const deepView = timeView === 'xiaoxian' || timeView === 'liuyue' || timeView === 'liuri' || timeView === 'liushi';
+  const activeAnchor = deepView ? anchors[timeView] : null;
+
+  // 计算当前叠加四化数据（本命/大限/流年用原有口径，后四级用宫干四化）
   const currentDx = chart.daXians[chart.currentDaXianIndex];
   const overlayData: Record<string, string> = (() => {
     if (timeView === 'daxian' && currentDx) {
@@ -71,12 +82,25 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
     if (timeView === 'liunian') {
       return buildSiHuaOverlay(getYearStemIndex(liunianYear));
     }
+    if (activeAnchor) return activeAnchor.siHua;
     return {};
   })();
-  const overlayLabel = timeView === 'daxian' ? '限' : timeView === 'liunian' ? '年' : undefined;
+  const overlayLabel = timeView === 'daxian' ? '限' : timeView === 'liunian' ? '年'
+    : timeView === 'xiaoxian' ? '小限' : timeView === 'liuyue' ? '月'
+    : timeView === 'liuri' ? '日' : timeView === 'liushi' ? '时' : undefined;
+
+  // 十二神煞锚点：后四级跟随各自命宫所在宫支
+  const anchorLabels: Partial<Record<TimeView, string>> = {
+    xiaoxian: anchors.xiaoxian.label,
+    liuyue: anchors.liuyue.label,
+    liuri: anchors.liuri.label,
+    liushi: anchors.liushi.label,
+  };
 
   // 十二神煞只在展示层计算：岁前/将前按当前视图支，博士始终按生年干与性别。
-  const shierShenAnchor = timeView === 'liunian'
+  const shierShenAnchor = activeAnchor
+    ? activeAnchor.palaceBranch
+    : timeView === 'liunian'
     ? (((liunianYear - 4) % 12) + 12) % 12
     : timeView === 'daxian' && currentDx
     ? currentDx.palaceBranch
@@ -102,8 +126,14 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
         chart={chart}
         view={timeView}
         liunianYear={liunianYear}
+        lunarMonth={lunarMonth}
+        lunarDay={lunarDay}
+        hourBranch={hourBranch}
+        anchorLabels={anchorLabels}
+        anchorOverlay={activeAnchor ? { stemName: activeAnchor.stemName, overlay: activeAnchor.siHua } : null}
         onViewChange={setTimeView}
         onYearChange={setLiunianYear}
+        onLunarDateChange={(m, d, h) => { setLunarMonth(m); setLunarDay(d); setHourBranch(h); }}
       />
 
       {/* 命盘标题 */}
@@ -179,7 +209,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
             </div>
           </div>
 
-          {chart.currentDaXianIndex >= 0 && (() => {
+          {chart.currentDaXianIndex >= 0 && !activeAnchor && (() => {
             const dx = chart.daXians[chart.currentDaXianIndex];
             return (
               <div className="border border-purple-500/30 rounded-lg px-3 py-1.5 text-center"
@@ -190,6 +220,27 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
               </div>
             );
           })()}
+
+          {/* 后四级：显示当前维度命宫落宫 + 宫干四化 */}
+          {activeAnchor && (
+            <motion.div
+              key={timeView}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="border border-amber-500/30 rounded-lg px-3 py-1.5 text-center"
+              style={{ background: 'rgba(212,168,67,0.08)' }}
+            >
+              <div className="text-[8px] mb-0.5 tracking-wider" style={{ color: 'var(--t-gold)' }}>
+                {timeView === 'xiaoxian' ? '小限命宫' : timeView === 'liuyue' ? '流月命宫' : timeView === 'liuri' ? '流日命宫' : '流时命宫'}
+              </div>
+              <div className="text-[12px] font-medium tabular-nums" style={{ color: 'var(--t-gold)' }}>
+                {BRANCHES[activeAnchor.palaceBranch]}宫 · {activeAnchor.stemName}
+              </div>
+              <div className="text-[9px]" style={{ color: 'var(--t-faint)' }}>
+                {activeAnchor.hint}
+              </div>
+            </motion.div>
+          )}
 
           <div className="text-[8px] text-center leading-relaxed font-mono" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>
             {chart.lunarInfo.lunarYear}·{chart.lunarInfo.isLeapMonth ? '闰' : ''}
