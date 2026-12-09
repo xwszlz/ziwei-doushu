@@ -35,3 +35,5 @@ research/
 .export-pdf-zzl-12.mjs
 .gen-zzl-reminders.py
 .gen-zzl-meal-reminder.py
+.gen-zzl-daily-system.py
+.export-pdf-daily.mjs
