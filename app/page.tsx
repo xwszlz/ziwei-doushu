@@ -1059,6 +1059,18 @@ export default function HomePage() {
               }}>
               📜 古籍原典库 →
             </motion.a>
+            <motion.a
+              href="/nishi/"
+              whileHover={{ scale: 1.02 }}
+              className="text-xs tracking-[0.2em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
+              style={{
+                color: c.goldSolid,
+                border: `1px solid ${c.goldLine}`,
+                background: 'transparent',
+                textDecoration: 'none',
+              }}>
+              ✎ 倪师笔记（17 集） →
+            </motion.a>
           </div>
         </FadeIn>
       </section>
