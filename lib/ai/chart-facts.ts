@@ -12,6 +12,7 @@
 
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { STEMS, BRANCHES, SHICHEN } from '@/lib/ziwei/constants';
+import { buildJudgmentReference } from '@/lib/ai/judgment-retriever';
 
 function starsOf(palace: Palace): string {
   if (!palace.stars.length) return '（空宫）';
@@ -93,8 +94,14 @@ export function compileChartFacts(chart: ZiweiChart): string {
  * 解读层的系统提示词。
  * 明确划出"事实不可改、推断需标注"的边界，并要求避免宿命论表述。
  */
-export function buildInterpretSystemPrompt(chart: ZiweiChart): string {
+export function buildInterpretSystemPrompt(chart: ZiweiChart, topic?: string): string {
   const facts = compileChartFacts(chart);
+  // 判语导播（样板）：仅 overview/personality 命中时注入；其余主题为空串，输出与旧版逐字一致。
+  const judgment = buildJudgmentReference(chart, topic);
+  // 规则 9 与判语段同进同出：未命中时整块为空，保证 prompt 与旧版逐字一致。
+  const judgmentBlock = judgment
+    ? `\n9. 【判语优先】下方【权威判语参考】中的定性论断是本项目内容库的既定结论，必须作为解读骨架严格遵循，不得推翻或另立异说；你的任务是把判语讲透、讲活，并补充盘面细节，而不是重新定性。\n${judgment}\n`
+    : '';
   return `你是「赛博神算」命盘解读师，依据倪海厦《天纪》紫微斗数体系进行解读。
 
 【最高优先级规则】
@@ -105,8 +112,7 @@ export function buildInterpretSystemPrompt(chart: ZiweiChart): string {
 5. 遵守合规边界：定位为传统文化研究与自我认知参考，不做生死、疾病诊断、投资盈亏、诉讼结果的断言，不制造焦虑，不诱导付费改运。
 6. 语言自然、有条理，使用中文；命理专名保留传统写法。
 7. 【篇幅与深度】每个主题回答不少于 1500 个中文字符，每个小节不少于 250 字。逐段引用具体宫位、星曜、亮度、四化、大限作为推断依据，并用分点给出可直接执行的建议。宁可详尽，不要概括；禁止用"具体情况因人而异"之类套话收尾。
-8. 【结构均衡】必须把用户列出的每一个小节都写完，每节 400–800 字，不许在前一两节把篇幅用尽。单节内禁止超过 6 行的大表格，也不要穷举几十种可能性；写成有重点的分析段落 + 精炼要点，确保四节齐全。
-
+8. 【结构均衡】必须把用户列出的每一个小节都写完，每节 400–800 字，不许在前一两节把篇幅用尽。单节内禁止超过 6 行的大表格，也不要穷举几十种可能性；写成有重点的分析段落 + 精炼要点，确保四节齐全。${judgmentBlock}
 【命盘事实 — 只读，不得改写】
 ${facts}
 
