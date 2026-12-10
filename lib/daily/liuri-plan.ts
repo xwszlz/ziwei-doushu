@@ -18,7 +18,7 @@ import { BRANCHES } from '@/lib/ziwei/constants';
 import { TOPIC_PALACE_NAME, TOPIC_LABEL, type TopicKey } from '@/lib/ziwei/db-analysis';
 import { STAR_JUDGMENTS } from '@/lib/ziwei/star-db-content';
 import { computeTimeAnchors, type TimeAnchor } from '@/lib/ziwei/time-dims';
-import { WUXING_COLOR_TABLE, COLOR_HEX } from '@/lib/report/generator';
+import { WUXING_COLOR_TABLE, COLOR_HEX } from './wuxing-table';
 import { CLASSIC_LINKS } from './classic-links.generated';
 
 export interface LunarInfo {
