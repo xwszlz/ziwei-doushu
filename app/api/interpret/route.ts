@@ -14,6 +14,8 @@ import {
   buildInterpretSystemPrompt,
 } from '@/lib/ai/chart-facts';
 import { extractJudgmentHit } from '@/lib/ai/judgment-retriever';
+import type { TimeContext } from '@/lib/ai/judgment-retriever';
+import type { TimeView } from '@/lib/ziwei/time-dims';
 import {
   getRemoteChain,
   resolveWithFallback,
@@ -32,7 +34,7 @@ const MAX_MESSAGES = 40;
 const MAX_CONTENT = 12_000;
 
 export async function POST(req: NextRequest) {
-  let body: { chart?: ZiweiChart; messages?: ChatMessage[]; topic?: string };
+  let body: { chart?: ZiweiChart; messages?: ChatMessage[]; topic?: string; timeContext?: TimeContext };
   try {
     body = await req.json();
   } catch {
@@ -40,6 +42,19 @@ export async function POST(req: NextRequest) {
   }
   // 主题 key（overview/personality/career/wealth/love/health）——仅用于兜底分章，不进正文
   const topic = typeof body.topic === 'string' ? body.topic : undefined;
+
+  // 时间维度上下文（可选）：来自 ChartBoard 当前七级维度状态。严格校验，非法值一律忽略（安全降级到本命口径）。
+  const TIME_VIEWS: TimeView[] = ['mingpan', 'daxian', 'liunian', 'xiaoxian', 'liuyue', 'liuri', 'liushi'];
+  const rawTc = body.timeContext;
+  const timeContext: TimeContext | undefined = rawTc && TIME_VIEWS.includes(rawTc.view)
+    ? {
+        view: rawTc.view,
+        liunianYear: Number.isInteger(rawTc.liunianYear) ? rawTc.liunianYear : new Date().getFullYear(),
+        lunarMonth: Number.isInteger(rawTc.lunarMonth) ? Math.min(12, Math.max(1, rawTc.lunarMonth)) : 1,
+        lunarDay: Number.isInteger(rawTc.lunarDay) ? Math.min(30, Math.max(1, rawTc.lunarDay)) : 1,
+        hourBranch: Number.isInteger(rawTc.hourBranch) ? Math.min(11, Math.max(0, rawTc.hourBranch)) : 0,
+      }
+    : undefined;
 
   const chart = body.chart;
   if (!chart?.palaces || !chart?.birthInfo || !chart?.lunarInfo) {
@@ -56,9 +71,9 @@ export async function POST(req: NextRequest) {
 
   if (!messages.length) return jsonError('没有可用的对话内容', 400);
 
-  const systemPrompt = buildInterpretSystemPrompt(chart, topic);
+  const systemPrompt = buildInterpretSystemPrompt(chart, topic, timeContext);
   // 判语命中回执：让前端可见"本章解读由哪颗星、哪段古籍判语打底"（未命中则不加头）
-  const judgmentHit = extractJudgmentHit(chart, topic);
+  const judgmentHit = extractJudgmentHit(chart, topic, timeContext);
   const encoder = new TextEncoder();
 
   const remote = getRemoteChain();

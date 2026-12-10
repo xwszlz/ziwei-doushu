@@ -12,7 +12,7 @@ interface Message {
   /** 解读所属主题，用于报告按固定顺序重排（不影响显示） */
   topic?: string;
   /** 判语导播回执：本章由哪颗星、哪段古籍判语打底（未命中则无） */
-  judgmentHint?: { palace: string; stars: string[]; sources: string[] };
+  judgmentHint?: { palace: string; stars: string[]; sources: string[]; timeView?: string };
 }
 
 interface SelectedSiHua {
@@ -25,6 +25,8 @@ interface InsightPanelProps {
   chart: ZiweiChart;
   selectedPalace?: Palace | null;
   selectedSiHua?: SelectedSiHua | null;
+  /** 当前时间维度（ChartBoard 上抛），让判语导播按流日/流月命宫落宫命中 */
+  timeContext?: { view: string; liunianYear: number; lunarMonth: number; lunarDay: number; hourBranch: number } | null;
   /** 可选：解读文字变化时通知父组件（用于报告下载）。不影响既有行为。 */
   onMessagesChange?: (messages: { role: 'user' | 'assistant'; content: string; topic?: string }[]) => void;
   /** 可选：正在生成解读时通知父组件，仅用于状态提示（不再锁顶部按钮）。 */
@@ -87,7 +89,7 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   );
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua, onMessagesChange, onBusyChange, cancelSignal = 0 }: InsightPanelProps) {
+export default function InsightPanel({ chart, selectedPalace, selectedSiHua, timeContext, onMessagesChange, onBusyChange, cancelSignal = 0 }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -223,7 +225,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart, topic, messages: apiMessages }),
+        body: JSON.stringify({ chart, topic, messages: apiMessages, ...(timeContext ? { timeContext } : {}) }),
         signal: controller.signal,
       });
       if (res.status === 404) throw new Error('api-missing');
@@ -231,7 +233,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       if (!res.body) throw new Error('无响应流');
 
       // 判语导播回执：从响应头读取命中信息（未命中则无该头，界面零变化）
-      let judgmentHint: { palace: string; stars: string[]; sources: string[] } | undefined;
+      let judgmentHint: { palace: string; stars: string[]; sources: string[]; timeView?: string } | undefined;
       const hitHeader = res.headers.get('X-Judgment-Hit');
       if (hitHeader) {
         try { judgmentHint = JSON.parse(decodeURIComponent(hitHeader)); } catch { /* 忽略畸形回执 */ }
@@ -412,7 +414,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
                   命理解读
                   {msg.judgmentHint && msg.judgmentHint.stars.length > 0 && (
                     <span
-                      title={`判语导播：${msg.judgmentHint.palace}主星${msg.judgmentHint.stars.join('、')}的既定判语打底${msg.judgmentHint.sources.length ? ` · 出处 ${msg.judgmentHint.sources.join('、')}` : ''}`}
+                      title={`判语导播：${msg.judgmentHint.timeView ? `${msg.judgmentHint.timeView}命宫落 ` : ''}${msg.judgmentHint.palace}主星${msg.judgmentHint.stars.join('、')}的既定判语打底${msg.judgmentHint.sources.length ? ` · 出处 ${msg.judgmentHint.sources.join('、')}` : ''}`}
                       className="ml-1 px-1.5 rounded-sm"
                       style={{
                         color: 'var(--t-gold)',
@@ -421,7 +423,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
                         letterSpacing: 0,
                       }}
                     >
-                      判语导播 · {msg.judgmentHint.stars.join('/')}
+                      判语导播{msg.judgmentHint.timeView ? ` · ${msg.judgmentHint.timeView}` : ''} · {msg.judgmentHint.stars.join('/')}
                     </span>
                   )}
                 </div>
