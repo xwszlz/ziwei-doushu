@@ -44,9 +44,10 @@ interface Generated {
 /** 单主题：远端优先，失败/空内容走本地兜底 */
 async function generateOne(
   chart: ZiweiChart,
-  systemPrompt: string,
   topic: TopicKey,
 ): Promise<Generated> {
+  // 判语导播：每章按自己的 topic 构造 prompt，命中对应宫主星判语
+  const systemPrompt = buildInterpretSystemPrompt(chart, topic);
   const question = TOPIC_PROMPTS[topic];
   const messages: ChatMessage[] = [
     { role: 'system', content: systemPrompt },
@@ -97,11 +98,10 @@ export async function POST(req: NextRequest) {
   }
 
   const chart = body.chart;
-  const systemPrompt = buildInterpretSystemPrompt(chart);
   const keys = TOPICS.map(t => t.key);
 
   const generated = await mapWithConcurrency(keys, CONCURRENCY, key =>
-    generateOne(chart, systemPrompt, key),
+    generateOne(chart, key),
   );
 
   // 输出顺序无关紧要：/api/report 会按 TOPIC_ORDER 重排成报告章节顺序
