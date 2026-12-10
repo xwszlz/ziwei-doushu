@@ -1,14 +1,20 @@
 /**
- * lib/ai/judgment-retriever —— 判语导播检索层（命宫总览样板）
+ * lib/ai/judgment-retriever —— 判语导播检索层
  *
- * 作用：把判语库 STAR_JUDGMENTS 的真实判语，按「命宫主星 × 主题」命中后，
+ * 作用：把判语库 STAR_JUDGMENTS 的真实判语，按「主题对应宫的主星 × 主题」命中后，
  *       整理成可注入解读 system prompt 的【权威判语参考】段。
  *
+ * 命中映射（每个主题读自己领域的宫）：
+ *   overview / personality → 命宫
+ *   love                   → 夫妻宫
+ *   career                 → 官禄宫
+ *   wealth                 → 财帛宫
+ *   health                 → 疾厄宫
+ *
  * 设计底线（与用户约定）：
- *  1. 样板范围仅限 overview / personality 两个主题；其余主题一律返回空串，
- *     调用方行为完全不变（安全降级，零污染）。
+ *  1. 只处理下列 6 个主题；其余主题、未传 topic 一律返回空串（安全降级、零污染）。
  *  2. 判语正文不改写、不摘要、不扩写——只做展示层切段；出处 ID 原样保留可溯源。
- *  3. 未命中的星（判语库无该星/该主题）不硬凑，跳过即可。
+ *  3. 未命中的星（判语库无该星/该主题）不硬凑，跳过即可；空宫按借星命中。
  *  4. 不改动 STAR_JUDGMENTS、db-analysis.ts、knowledge.ts 任何既有导出契约。
  */
 
@@ -16,8 +22,15 @@ import type { ZiweiChart } from '@/lib/ziwei/types';
 import { STAR_JUDGMENTS } from '@/lib/ziwei/star-db-content';
 import type { TopicKey } from '@/lib/ziwei/db-analysis';
 
-/** 样板覆盖的主题——只在这两个主题注入判语 */
-const SAMPLE_TOPICS: readonly TopicKey[] = ['overview', 'personality'];
+/** 导播覆盖的主题 → 对应宫位名（iztro 命名，无「宫」字，与 TOPIC_PALACE_NAME 一致） */
+const TOPIC_PALACE: Record<string, string> = {
+  overview: '命宫',
+  personality: '命宫',
+  love: '夫妻',
+  career: '官禄',
+  wealth: '财帛',
+  health: '疾厄',
+};
 
 interface ParsedSegment {
   name: string;
@@ -40,13 +53,15 @@ function parseSegments(content: string): ParsedSegment[] {
 }
 
 /**
- * 取命宫主星名（含空宫借星）。只返回判语库里有内容的星名。
- * 命宫以 isMingGong 标记为准，回退到 mingGongBranch 匹配。
+ * 取指定宫位的主星名（含空宫借星）。只返回判语库里有内容的星名。
+ * 宫位按 name 精确匹配（iztro 命名）；命宫额外支持 isMingGong / 地支回退。
  */
-export function getMingGongJudgmentStars(chart: ZiweiChart): string[] {
+export function getPalaceJudgmentStars(chart: ZiweiChart, palaceName: string): string[] {
   const palace =
-    chart.palaces?.find(p => p.isMingGong) ??
-    chart.palaces?.find(p => p.branch === chart.mingGongBranch);
+    chart.palaces?.find(p => p.name === palaceName) ??
+    (palaceName === '命宫'
+      ? chart.palaces?.find(p => p.isMingGong) ?? chart.palaces?.find(p => p.branch === chart.mingGongBranch)
+      : undefined);
   if (!palace) return [];
 
   const names = new Set<string>();
@@ -59,15 +74,22 @@ export function getMingGongJudgmentStars(chart: ZiweiChart): string[] {
   return [...names].filter(n => !!STAR_JUDGMENTS[n]);
 }
 
+/** 兼容样板期导出的别名（命宫判语星）——保持既有调用不破坏 */
+export function getMingGongJudgmentStars(chart: ZiweiChart): string[] {
+  return getPalaceJudgmentStars(chart, '命宫');
+}
+
 /**
  * 生成判语参考段。
- * @returns 命中时返回可注入文本；非样板主题 / 无命中时返回空串（调用方据此跳过注入）。
+ * @param topic 解读主题；只有 TOPIC_PALACE 覆盖的 6 个主题会命中。
+ * @returns 命中时返回可注入文本；其他主题 / 无命中时返回空串（调用方据此跳过注入）。
  */
 export function buildJudgmentReference(chart: ZiweiChart, topic?: string): string {
-  if (!topic || !SAMPLE_TOPICS.includes(topic as TopicKey)) return '';
+  const palaceName = topic ? TOPIC_PALACE[topic] : undefined;
+  if (!palaceName) return '';
   const t = topic as TopicKey;
 
-  const stars = getMingGongJudgmentStars(chart);
+  const stars = getPalaceJudgmentStars(chart, palaceName);
   if (!stars.length) return '';
 
   const blocks: string[] = [];
@@ -77,7 +99,7 @@ export function buildJudgmentReference(chart: ZiweiChart, topic?: string): strin
     const segs = parseSegments(raw);
     if (!segs.length) continue;
     const lines = segs.map(s => `· ${s.name}：${s.text}`).join('\n');
-    blocks.push(`■ 命宫主星「${star}」的既定判语\n${lines}`);
+    blocks.push(`■ ${palaceName}主星「${star}」的既定判语\n${lines}`);
   }
   if (!blocks.length) return '';
 

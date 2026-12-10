@@ -1,15 +1,20 @@
 /**
- * 判语导播（命宫总览样板）回归测试。
+ * 判语导播回归测试（全 6 主题）。
  *
  * 断言：
- *  1. overview / personality 主题：命中命宫主星判语时注入【权威判语参考】段
- *  2. 非样板主题（love/career/wealth/health）：不注入，返回空串（零污染）
- *  3. 未传 topic：不注入，buildInterpretSystemPrompt 与旧版逐字一致
- *  4. 出处段落 ID 原样保留（可溯源），判语正文不被改写
+ *  1. 每个主题命中「对应宫」的主星判语（感情=夫妻、事业=官禄、财运=财帛、健康=疾厄），
+ *     用该盘各宫真实主星名交叉验证，杜绝文不对题。
+ *  2. 空宫按借星命中（疾厄宫空→借太阳/太阴）。
+ *  3. 未覆盖主题 / 未传 topic：注入为空串，零污染、零回归。
+ *  4. 判语正文与出处 ID 原样保留（可溯源）。
  */
 import { generateChart } from '../../lib/ziwei/algorithm';
 import type { BirthInfo } from '../../lib/ziwei/types';
-import { buildJudgmentReference, getMingGongJudgmentStars } from '../../lib/ai/judgment-retriever';
+import {
+  buildJudgmentReference,
+  getPalaceJudgmentStars,
+  getMingGongJudgmentStars,
+} from '../../lib/ai/judgment-retriever';
 import { buildInterpretSystemPrompt } from '../../lib/ai/chart-facts';
 
 let passed = 0;
@@ -25,34 +30,63 @@ const birth: BirthInfo = {
 };
 const chart = generateChart(birth);
 
+const palaceStars = (n: string) => getPalaceJudgmentStars(chart, n);
+console.log('命宫:', palaceStars('命宫').join('、'));
+console.log('夫妻:', palaceStars('夫妻').join('、'));
+console.log('官禄:', palaceStars('官禄').join('、'));
+console.log('财帛:', palaceStars('财帛').join('、'));
+console.log('疾厄:', palaceStars('疾厄').join('、'));
+
+// 主题 → 宫位 → 该宫真实主星（交叉验证命中正确宫，而非只验证"有内容"）
+const cases: { topic: string; palace: string; label: string }[] = [
+  { topic: 'overview', palace: '命宫', label: '命格' },
+  { topic: 'personality', palace: '命宫', label: '性格' },
+  { topic: 'love', palace: '夫妻', label: '感情' },
+  { topic: 'career', palace: '官禄', label: '事业' },
+  { topic: 'wealth', palace: '财帛', label: '财运' },
+  { topic: 'health', palace: '疾厄', label: '健康' },
+];
+
+for (const { topic, palace, label } of cases) {
+  const ref = buildJudgmentReference(chart, topic);
+  const stars = palaceStars(palace);
+  if (!stars.length) {
+    check(`${label}(${topic}) 前置：${palace}有可命中主星`, false, '该盘此宫无覆盖星');
+    continue;
+  }
+  const header = `■ ${palace}主星`;
+  check(`${label}(${topic}) 注入判语段且标注${palace}`, ref.includes('【权威判语参考') && ref.includes(header));
+  // 命中星必须是该宫主星，且不能混入命宫主星（除非恰好同星）
+  for (const s of stars) {
+    check(`${label}(${topic}) 命中${palace}主星「${s}」`, ref.includes(`「${s}」`));
+  }
+  check(`${label}(${topic}) 含四段正文`, ['一句话定调', '核心论断', '命盘依据', '经典出处'].every(k => ref.includes(k)));
+  check(`${label}(${topic}) 出处ID原样保留`, /gsf-\d|qj-\d|qz-|据星性推演/.test(ref));
+}
+
+// 交叉验证：感情读夫妻宫(破军)，不应读命宫(武曲/天府)
+const loveRef = buildJudgmentReference(chart, 'love');
 const mingStars = getMingGongJudgmentStars(chart);
-console.log('命宫可命中判语的主星:', mingStars.join('、') || '(空)');
-
-// 1. 样板主题命中注入（只要命宫有判语库覆盖的星，就应出现判语段）
-const ov = buildJudgmentReference(chart, 'overview');
-const pe = buildJudgmentReference(chart, 'personality');
-if (mingStars.length) {
-  check('overview 注入判语段', ov.includes('【权威判语参考') && ov.includes('命宫主星'));
-  check('personality 注入判语段', pe.includes('【权威判语参考') && pe.includes('命宫主星'));
-  check('判语段含四段 marker 正文', ov.includes('一句话定调') && ov.includes('核心论断') && ov.includes('命盘依据') && ov.includes('经典出处'));
-  check('出处段落 ID 原样保留', /gsf-\d|qj-\d|qz-|据星性推演/.test(ov));
-  const p1 = buildInterpretSystemPrompt(chart, 'overview');
-  check('prompt 正文含判语骨架规则', p1.includes('【判语优先】') && p1.includes('【权威判语参考'));
-} else {
-  check('命宫主星在判语库覆盖内（前置条件）', false, '该测试盘命宫无覆盖星，需换盘');
+const mingOnly = mingStars.filter(s => !palaceStars('夫妻').includes(s));
+if (mingOnly.length) {
+  check('感情不混入命宫专属主星', !mingOnly.some(s => loveRef.includes(`「${s}」`)), `命宫专属:${mingOnly.join('、')}`);
 }
 
-// 2. 非样板主题零污染
-for (const t of ['love', 'career', 'wealth', 'health', 'family', 'move']) {
-  check(`${t} 不注入判语`, buildJudgmentReference(chart, t) === '');
-}
+// 空宫借星：疾厄宫空，仍应命中借星
+const ji = chart.palaces.find(p => p.name === '疾厄');
+check('疾厄为空宫（前置）', !!ji?.isEmpty || (ji?.stars ?? []).filter(s => s.type === 'major').length === 0);
+check('疾厄借星命中健康判语', buildJudgmentReference(chart, 'health').includes('【权威判语参考'));
 
-// 3. 未传 topic：与不注入时一致（不含判语段）
+// 未覆盖主题 / 未传 topic：零污染、零回归
+for (const t of ['family', 'children', 'move', 'friends', 'home', 'spirit', 'parents', 'timeview', 'sihua']) {
+  check(`未覆盖主题 ${t} 注入为空`, buildJudgmentReference(chart, t) === '');
+}
 const noTopic = buildInterpretSystemPrompt(chart);
 check('未传 topic 不注入判语段', !noTopic.includes('【权威判语参考') && !noTopic.includes('【判语优先】'));
-
-// 3b. system prompt 基础事实仍在（零回归）
 check('命盘事实仍完整注入', noTopic.includes('【命盘事实') && noTopic.includes('【十二宫星曜'));
+
+// prompt 骨架规则随判语注入
+check('prompt 含判语骨架规则', buildInterpretSystemPrompt(chart, 'career').includes('【判语优先】'));
 
 console.log(`\n通过 ${passed} / 失败 ${failed}`);
 if (failed) process.exit(1);
