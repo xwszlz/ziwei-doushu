@@ -17,7 +17,8 @@ type YearEntry = {
   charts: number;
   generatedAt: string;
   files: {
-    jsonl: { name: string; bytes: number; sha256: string };
+    /** 原始 JSONL：早期年份附带，新生成年份仅发布 gzip（解压即原文），故为可选 */
+    jsonl?: { name: string; bytes: number; sha256: string };
     gz: { name: string; bytes: number; sha256: string };
   };
   basePath: string;

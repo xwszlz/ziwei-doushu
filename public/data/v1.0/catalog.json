@@ -1,6 +1,6 @@
 {
   "version": "v1.0",
-  "generatedAt": "2026-12-10T03:01:44.824Z",
+  "generatedAt": "2026-12-10T11:37:09.288Z",
   "engine": "iztro 2.5.8 (zh-CN, fixLeap=true)",
   "principle": "仅导出可复现的排盘事实，不含 AI 生成解读正文",
   "schema": {
@@ -38,25 +38,711 @@
   "license": "CC BY 4.0",
   "years": [
     {
+      "year": 1950,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T08:51:07.952Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1950.jsonl.gz",
+          "bytes": 2097556,
+          "sha256": "2afebbe8de7ad6b0eee46f86e46d659150eedf32a7409bb1c517d7739068a720",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1950"
+    },
+    {
+      "year": 1951,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T08:38:43.246Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1951.jsonl.gz",
+          "bytes": 2146166,
+          "sha256": "d5934bf0632a4c01b5c1f401f198230e8c9438873d6ec9333f7481bce20f1a6d",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1951"
+    },
+    {
+      "year": 1952,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T08:52:03.882Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1952.jsonl.gz",
+          "bytes": 2106167,
+          "sha256": "d07e695877db1bd1e0c62601b1f44f7b835065c828c1a88543ef9e8c0ebfce29",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1952"
+    },
+    {
+      "year": 1953,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:24.479Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1953.jsonl.gz",
+          "bytes": 2127126,
+          "sha256": "dd85e1ee51d24c482d99e161e6992fc9936d0c552926b88212d4860e365a701d",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1953"
+    },
+    {
+      "year": 1954,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T08:52:00.008Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1954.jsonl.gz",
+          "bytes": 2125193,
+          "sha256": "c8af385eb850d4484147a5ceff2c1eaa814ff8e55b93d0efc96879a98eecc2c6",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1954"
+    },
+    {
+      "year": 1955,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:18.691Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1955.jsonl.gz",
+          "bytes": 2105697,
+          "sha256": "7fc72bd1e6097e9bbfdacdf5cf621aa31c2323eb1cf45ae77c00efa59e2c7a99",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1955"
+    },
+    {
+      "year": 1956,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:18:00.176Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1956.jsonl.gz",
+          "bytes": 2155629,
+          "sha256": "0afe347363a7427475e89d18e6e2c95776c4db7fe9580ce557aec41e926b8969",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1956"
+    },
+    {
+      "year": 1957,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:29.588Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1957.jsonl.gz",
+          "bytes": 2118788,
+          "sha256": "989ef37b6025b0d722d91393ae07ae83841e37b66b6df946aa8a645d9cf5442a",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1957"
+    },
+    {
+      "year": 1958,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T08:52:02.067Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1958.jsonl.gz",
+          "bytes": 2100073,
+          "sha256": "a2b88b9337a705c5667ee9c58875a2bcabd0688f3193b6ca5e9fc453257d0f32",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1958"
+    },
+    {
+      "year": 1959,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T08:51:55.472Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1959.jsonl.gz",
+          "bytes": 2143902,
+          "sha256": "5bd7e38e034349e8067fef8bbc3d96062850a74486d846010ffcc0cbb2252e98",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1959"
+    },
+    {
+      "year": 1960,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:17:57.464Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1960.jsonl.gz",
+          "bytes": 2106036,
+          "sha256": "0b43650a599419e7718b3b565e56fcfcb80afc2a7efe9f00905f3658d7b6142d",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1960"
+    },
+    {
+      "year": 1961,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:32.491Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1961.jsonl.gz",
+          "bytes": 2157566,
+          "sha256": "d3721948d0e805d946b7d0050df0c18e13fdbe75ba4b98f730ef744fb4c3619a",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1961"
+    },
+    {
+      "year": 1962,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:17:55.092Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1962.jsonl.gz",
+          "bytes": 2103337,
+          "sha256": "3728e4fe55be7c3d2d738ed6cd4b66bbf7c0fa925d9f5bd2aa50528029e7a6fe",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1962"
+    },
+    {
+      "year": 1963,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:34.171Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1963.jsonl.gz",
+          "bytes": 2110255,
+          "sha256": "6ee3ab92e51d48185613c19bb8ec8d846a9df93b98cc70ef5c5682ec330d1010",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1963"
+    },
+    {
+      "year": 1964,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:18:26.692Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1964.jsonl.gz",
+          "bytes": 2140724,
+          "sha256": "8e6114df38016d459a94f999a3c6430ce9c475c7688c735ab20e6bd3fce5e562",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1964"
+    },
+    {
+      "year": 1965,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:29:13.095Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1965.jsonl.gz",
+          "bytes": 2128996,
+          "sha256": "73cf2cab0b0fdc4c8b71f2e8be6b5ea0deca16c146fc6e853a64d13a7d30c474",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1965"
+    },
+    {
+      "year": 1966,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:38:44.022Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1966.jsonl.gz",
+          "bytes": 2136147,
+          "sha256": "6f646a4e9aa78805c0959f15b2f7c17ce97e4e0f3e954baf584aea0814359ac5",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1966"
+    },
+    {
+      "year": 1967,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:15.881Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1967.jsonl.gz",
+          "bytes": 2111988,
+          "sha256": "80bdb1d93726e977897176e6c81be016cd429ba5c22683931ec31c8749e7e67b",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1967"
+    },
+    {
+      "year": 1969,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:31.574Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1969.jsonl.gz",
+          "bytes": 2152977,
+          "sha256": "2544e2ebc0623c3a94cdb05878a088d498ee0d1d77deb2b08afcd994c650f269",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1969"
+    },
+    {
+      "year": 1970,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:53:35.773Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1970.jsonl.gz",
+          "bytes": 2098330,
+          "sha256": "e7a54561df1bf593328c5912948d8f064bd5a39ab3fffbb9ae102108d6f4a27b",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1970"
+    },
+    {
+      "year": 1971,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:37.750Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1971.jsonl.gz",
+          "bytes": 2155819,
+          "sha256": "7b68f7463b744d99b380ec5872ee9d9d2ae35122733824c30d6496791f6dadd4",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1971"
+    },
+    {
+      "year": 1972,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:53:51.759Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1972.jsonl.gz",
+          "bytes": 2108936,
+          "sha256": "553681ae774af98368d897adbfcc893bed9f10dec22bfee82cc44ec710e4dfc1",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1972"
+    },
+    {
+      "year": 1973,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:58:19.109Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1973.jsonl.gz",
+          "bytes": 2129740,
+          "sha256": "dec2520dd427002854212355a8589f86db14c514b9c6e97eff8bb859f068ea0f",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1973"
+    },
+    {
+      "year": 1974,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:17:49.668Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1974.jsonl.gz",
+          "bytes": 2131887,
+          "sha256": "29ae8a4eb0e920b96bad48f646ce59e4fe945d135a043e9a7b48411eda14ee71",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1974"
+    },
+    {
+      "year": 1975,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:29.421Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1975.jsonl.gz",
+          "bytes": 2111006,
+          "sha256": "1bf949db37dca62b50218b709c314bff133191e5c6d8b0d44bbf331dc855107d",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1975"
+    },
+    {
+      "year": 1976,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:58:52.208Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1976.jsonl.gz",
+          "bytes": 2149373,
+          "sha256": "9ebc81f46ee88319e59d7cb9e87912663150f83e36126a5300b7e9203e5d6fce",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1976"
+    },
+    {
+      "year": 1977,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:36.447Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1977.jsonl.gz",
+          "bytes": 2127657,
+          "sha256": "4be231432ce28f670ef651bd883df48b06fa653bfcc446cf2268dda8b65bc1dd",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1977"
+    },
+    {
+      "year": 1978,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:17.393Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1978.jsonl.gz",
+          "bytes": 2099976,
+          "sha256": "6a567b9bb73af00994b1ef1c18b3c6a6c07a6c8b003fd32504176fc133d246ad",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1978"
+    },
+    {
+      "year": 1979,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T10:02:14.750Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1979.jsonl.gz",
+          "bytes": 2143368,
+          "sha256": "47aa9c615c6791960781dae8fdbf9d5c603ef51c0f90c69e506891c6d9e0e702",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1979"
+    },
+    {
+      "year": 1980,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:18:32.938Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1980.jsonl.gz",
+          "bytes": 2110464,
+          "sha256": "b26d6ff82fb682a3cbb45dfb17ffeff1687fb4372aac4af56ba77c0d49173db1",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1980"
+    },
+    {
+      "year": 1981,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:26.300Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1981.jsonl.gz",
+          "bytes": 2162475,
+          "sha256": "7da683fb2d7ed70fffc2ebb90193461fcdd219f295178e612e5a03405e2432f4",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1981"
+    },
+    {
+      "year": 1982,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:26.179Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1982.jsonl.gz",
+          "bytes": 2100211,
+          "sha256": "0fbb5808647b7b482b95ad2cd32dd94417853d9ec92a4e052ed38dd73906a836",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1982"
+    },
+    {
+      "year": 1983,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:37.204Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1983.jsonl.gz",
+          "bytes": 2112533,
+          "sha256": "9b70500d150d0e1bee866bbe50e5330106c422b42969cce879047ff98bdad27f",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1983"
+    },
+    {
+      "year": 1984,
+      "days": 366,
+      "charts": 8784,
+      "generatedAt": "2026-12-10T09:18:23.678Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1984.jsonl.gz",
+          "bytes": 2134088,
+          "sha256": "26e256fba33d2230e27a56add552790aee2984089c003f918faa0238f1a44f0d",
+          "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+        }
+      },
+      "basePath": "/data/v1.0/1984"
+    },
+    {
+      "year": 1985,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T10:06:34.878Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1985.jsonl.gz",
+          "bytes": 2129041,
+          "sha256": "0b31f24c46d2fcc61fd1a59ee4f68eecf80ac0e4a26d38c3842496eb40554204",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1985"
+    },
+    {
+      "year": 1986,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T10:10:54.682Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1986.jsonl.gz",
+          "bytes": 2145609,
+          "sha256": "3d2cce55e4a50189dc2b06bb52559b08b0aaa8bc6f0de2c67992702c64d2e093",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1986"
+    },
+    {
+      "year": 1987,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:45.020Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1987.jsonl.gz",
+          "bytes": 2111774,
+          "sha256": "1f1ff0a46cd5296d542f82c0c6fae22041ab3070e2c308e56ade91aa38bca794",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1987"
+    },
+    {
+      "year": 1989,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T10:06:39.009Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1989.jsonl.gz",
+          "bytes": 2154927,
+          "sha256": "45e393d5c1202434b896e2b1de3fbb0a28fcf02e80b3904b374c522633a67db8",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1989"
+    },
+    {
+      "year": 1990,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T10:11:24.539Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1990.jsonl.gz",
+          "bytes": 2085071,
+          "sha256": "44220ce33afed3d99a7ab8f84ad1b53817c3d906753f034682fec9fa4bee5329",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1990"
+    },
+    {
+      "year": 1998,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:17:24.197Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-1998.jsonl.gz",
+          "bytes": 2100409,
+          "sha256": "8ac75d0555a0084b996e53355174ce5758bcbfed2fe9ad50c58c626f11eb3d21",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/1998"
+    },
+    {
+      "year": 2003,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:41.909Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2003.jsonl.gz",
+          "bytes": 2111215,
+          "sha256": "aef678e9647ca1a93bf72dec19cd1193c82734cb0d04f16549b7b01f7e983a7c",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2003"
+    },
+    {
+      "year": 2005,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:42.149Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2005.jsonl.gz",
+          "bytes": 2125553,
+          "sha256": "59df992c5953e611c6edc890262fbc4071ff67a0ce6e2001abfba435121162de",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2005"
+    },
+    {
+      "year": 2007,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T11:34:40.884Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2007.jsonl.gz",
+          "bytes": 2119850,
+          "sha256": "2a0bd4d983b63c1da37b13e8738d4001d193c03c620610ac06a71d415cc91bf5",
+          "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2007"
+    },
+    {
+      "year": 2009,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:43.963Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2009.jsonl.gz",
+          "bytes": 2154741,
+          "sha256": "5d80427c10256d9f69e7501198c21c8e68dd7d22d1268d0ff769a1b6b6b6289d",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2009"
+    },
+    {
+      "year": 2017,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:47.572Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2017.jsonl.gz",
+          "bytes": 2118285,
+          "sha256": "4596208f4e7ec613fc9326e14e2730cc36f175aba9a678e9252d6a0df3111cc2",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2017"
+    },
+    {
+      "year": 2021,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T09:18:43.539Z",
+      "files": {
+        "gz": {
+          "name": "ziwei-v1.0-2021.jsonl.gz",
+          "bytes": 2158001,
+          "sha256": "fb0de5c9171310d15fe427179d2369fa111a2324962b1cf77de1be40cd87e913",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行"
+        }
+      },
+      "basePath": "/data/v1.0/2021"
+    },
+    {
       "year": 2026,
       "days": 365,
       "charts": 8760,
       "generatedAt": "2026-12-10T03:00:52.521Z",
       "files": {
-        "jsonl": {
-          "name": "ziwei-v1.0-2026.jsonl",
-          "bytes": 64015632,
-          "sha256": "8ea4443540ed6dbc35f062d628aaacc2730a8ad9af323dd4eac778afef64c671"
-        },
         "gz": {
           "name": "ziwei-v1.0-2026.jsonl.gz",
           "bytes": 2135775,
-          "sha256": "19992851b819c3df8ca0f02af1a3dfae46553b78333dc5c8843d9857fa756715"
+          "sha256": "19992851b819c3df8ca0f02af1a3dfae46553b78333dc5c8843d9857fa756715",
+          "note": "gzip 压缩的 JSONL，解压后 61.1 MB / 8760 行；下载后可用 gzip -d 还原为原文"
         }
       },
       "basePath": "/data/v1.0/2026"
     }
   ],
-  "totalCharts": 8760,
-  "totalBytes": 2135775
+  "totalCharts": 411912,
+  "totalBytes": 99900437
 }

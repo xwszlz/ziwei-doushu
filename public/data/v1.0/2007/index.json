@@ -1,0 +1,18 @@
+{
+  "version": "v1.0",
+  "year": 2007,
+  "generatedAt": "2026-12-10T11:34:40.884Z",
+  "engine": "iztro 2.5.8 (zh-CN, fixLeap=true)",
+  "principle": "仅导出可复现的排盘事实，不含 AI 生成解读正文",
+  "days": 365,
+  "charts": 8760,
+  "dimensions": 13,
+  "files": {
+    "gz": {
+      "name": "ziwei-v1.0-2007.jsonl.gz",
+      "bytes": 2119850,
+      "sha256": "2a0bd4d983b63c1da37b13e8738d4001d193c03c620610ac06a71d415cc91bf5",
+      "note": "gzip 压缩的 JSONL，解压后 61.0 MB / 8760 行"
+    }
+  }
+}
