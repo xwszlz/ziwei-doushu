@@ -1,0 +1,62 @@
+{
+  "version": "v1.0",
+  "generatedAt": "2026-12-10T03:01:44.824Z",
+  "engine": "iztro 2.5.8 (zh-CN, fixLeap=true)",
+  "principle": "仅导出可复现的排盘事实，不含 AI 生成解读正文",
+  "schema": {
+    "id": "chart_id = 年-月日-t时辰序-性别(M/F)，可用 iztro 逐字段重算",
+    "recordFields": [
+      "chart_id",
+      "solar_date",
+      "time_index",
+      "time_label",
+      "gender",
+      "chinese_date",
+      "lunar_date",
+      "zodiac",
+      "five_elements_class",
+      "soul_star",
+      "body_star",
+      "soul_palace_branch",
+      "body_palace_branch",
+      "palaces[12]"
+    ],
+    "palaceFields": [
+      "name",
+      "heavenlyStem",
+      "earthlyBranch",
+      "majorStars",
+      "minorStars",
+      "adjectiveStars",
+      "changsheng12",
+      "boshi12",
+      "jiangqian12",
+      "suiqian12",
+      "decadal"
+    ]
+  },
+  "license": "CC BY 4.0",
+  "years": [
+    {
+      "year": 2026,
+      "days": 365,
+      "charts": 8760,
+      "generatedAt": "2026-12-10T03:00:52.521Z",
+      "files": {
+        "jsonl": {
+          "name": "ziwei-v1.0-2026.jsonl",
+          "bytes": 64015632,
+          "sha256": "8ea4443540ed6dbc35f062d628aaacc2730a8ad9af323dd4eac778afef64c671"
+        },
+        "gz": {
+          "name": "ziwei-v1.0-2026.jsonl.gz",
+          "bytes": 2135775,
+          "sha256": "19992851b819c3df8ca0f02af1a3dfae46553b78333dc5c8843d9857fa756715"
+        }
+      },
+      "basePath": "/data/v1.0/2026"
+    }
+  ],
+  "totalCharts": 8760,
+  "totalBytes": 2135775
+}
