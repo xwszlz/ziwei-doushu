@@ -8,6 +8,7 @@
 import { STAR_DB } from '@/lib/ziwei/db-analysis';
 import type { TopicKey } from '@/lib/ziwei/db-analysis';
 import { TOPIC_PALACE_NAME, TOPIC_LABEL } from '@/lib/ziwei/db-analysis';
+import { STAR_JUDGMENTS } from '@/lib/ziwei/star-db-content';
 
 export const ALL_STARS = [
   '紫微', '天机', '太阳', '武曲', '天同', '廉贞', '天府',
@@ -118,9 +119,12 @@ export interface KnowledgeData {
 }
 
 export function getKnowledge(star: string, topic: TopicKey): KnowledgeData {
-  const profile = STAR_DB[star] as StarContent | undefined;
   const field = TOPIC_TO_FIELD[topic];
-  const content = profile && field ? (profile[field] as string | undefined) ?? '' : '';
+  // 判语内容库（真实素材编排版）优先；未覆盖的星/宫回退到原 STAR_DB 占位，零破坏既有契约
+  const rich = STAR_JUDGMENTS[star]?.[topic] ?? '';
+  const profile = STAR_DB[star] as StarContent | undefined;
+  const legacy = profile && field ? (profile[field] as string | undefined) ?? '' : '';
+  const content = rich || legacy;
   return {
     star,
     topic,
