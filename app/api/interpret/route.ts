@@ -13,6 +13,7 @@ import type { ZiweiChart } from '@/lib/ziwei/types';
 import {
   buildInterpretSystemPrompt,
 } from '@/lib/ai/chart-facts';
+import { extractJudgmentHit } from '@/lib/ai/judgment-retriever';
 import {
   getRemoteChain,
   resolveWithFallback,
@@ -56,6 +57,8 @@ export async function POST(req: NextRequest) {
   if (!messages.length) return jsonError('没有可用的对话内容', 400);
 
   const systemPrompt = buildInterpretSystemPrompt(chart, topic);
+  // 判语命中回执：让前端可见"本章解读由哪颗星、哪段古籍判语打底"（未命中则不加头）
+  const judgmentHit = extractJudgmentHit(chart, topic);
   const encoder = new TextEncoder();
 
   const remote = getRemoteChain();
@@ -101,6 +104,7 @@ export async function POST(req: NextRequest) {
       'X-AI-Provider-Name': encodeURIComponent(providerName),
       'X-AI-Fallback': resolved ? 'no' : 'yes',
       'X-AI-Diag': encodeURIComponent(resolved ? '' : LAST_RESOLVE_ERROR).slice(0, 500),
+      ...(judgmentHit ? { 'X-Judgment-Hit': encodeURIComponent(JSON.stringify(judgmentHit)) } : {}),
     },
   });
 }

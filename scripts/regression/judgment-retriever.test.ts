@@ -14,6 +14,7 @@ import {
   buildJudgmentReference,
   getPalaceJudgmentStars,
   getMingGongJudgmentStars,
+  extractJudgmentHit,
 } from '../../lib/ai/judgment-retriever';
 import { buildInterpretSystemPrompt } from '../../lib/ai/chart-facts';
 
@@ -87,6 +88,16 @@ check('命盘事实仍完整注入', noTopic.includes('【命盘事实') && noTo
 
 // prompt 骨架规则随判语注入
 check('prompt 含判语骨架规则', buildInterpretSystemPrompt(chart, 'career').includes('【判语优先】'));
+
+// 命中回执（供前端「判语导播」标记）：命中主题返回宫位/星名/出处，未命中返回 null
+const hitLove = extractJudgmentHit(chart, 'love');
+check('回执 love 命中夫妻宫', !!hitLove && hitLove.palace === '夫妻');
+check('回执 love 星名=破军', !!hitLove && hitLove.stars.includes('破军'));
+check('回执 love 含可溯源出处ID', !!hitLove && hitLove.sources.some(s => /gsf-|qj-|qz-|qs-/.test(s)));
+check('回执未覆盖主题为 null', extractJudgmentHit(chart, 'family') === null);
+check('回执未传 topic 为 null', extractJudgmentHit(chart) === null);
+const hitHealth = extractJudgmentHit(chart, 'health');
+check('回执 health 空宫借星命中', !!hitHealth && hitHealth.stars.includes('太阳'));
 
 console.log(`\n通过 ${passed} / 失败 ${failed}`);
 if (failed) process.exit(1);
