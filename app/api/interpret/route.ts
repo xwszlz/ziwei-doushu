@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
 
   if (!messages.length) return jsonError('没有可用的对话内容', 400);
 
-  const systemPrompt = buildInterpretSystemPrompt(chart);
+  const systemPrompt = buildInterpretSystemPrompt(chart, topic);
   const encoder = new TextEncoder();
 
   const remote = getRemoteChain();
