@@ -1,0 +1,1895 @@
+[
+  {
+    "chart_id": "1971-0101-t00-M",
+    "solar_date": "1971-01-01",
+    "time_index": 0,
+    "time_label": "子 23-01",
+    "gender": "male",
+    "chinese_date": "庚戌 己丑 丙戌 戊子",
+    "lunar_date": "一九七〇年腊月初五",
+    "zodiac": "狗",
+    "five_elements_class": "火六局",
+    "soul_star": "巨门",
+    "body_star": "文昌",
+    "soul_palace_branch": "丑",
+    "body_palace_branch": "丑",
+    "palaces": [
+      {
+        "name": "父母",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "寅",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "龙池",
+            "scope": "origin"
+          },
+          {
+            "name": "封诰",
+            "scope": "origin"
+          },
+          {
+            "name": "天厨",
+            "scope": "origin"
+          },
+          {
+            "name": "天月",
+            "scope": "origin"
+          },
+          {
+            "name": "旬空",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "长生",
+        "boshi12": "飞廉",
+        "jiangqian12": "指背",
+        "suiqian12": "官符",
+        "decadal": {
+          "range": [
+            16,
+            25
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "寅"
+        }
+      },
+      {
+        "name": "福德",
+        "heavenlyStem": "己",
+        "earthlyBranch": "卯",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天府",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "左辅",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "铃星",
+            "brightness": "利",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "咸池",
+            "scope": "origin"
+          },
+          {
+            "name": "月德",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "沐浴",
+        "boshi12": "喜神",
+        "jiangqian12": "咸池",
+        "suiqian12": "小耗",
+        "decadal": {
+          "range": [
+            26,
+            35
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "卯"
+        }
+      },
+      {
+        "name": "田宅",
+        "heavenlyStem": "庚",
+        "earthlyBranch": "辰",
+        "isBodyPalace": false,
+        "isOriginalPalace": true,
+        "majorStars": [
+          {
+            "name": "太阴",
+            "brightness": "陷",
+            "mutagen": "科",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文曲",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "阴煞",
+            "scope": "origin"
+          },
+          {
+            "name": "天虚",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "冠带",
+        "boshi12": "病符",
+        "jiangqian12": "月煞",
+        "suiqian12": "大耗",
+        "decadal": {
+          "range": [
+            36,
+            45
+          ],
+          "heavenlyStem": "庚",
+          "earthlyBranch": "辰"
+        }
+      },
+      {
+        "name": "官禄",
+        "heavenlyStem": "辛",
+        "earthlyBranch": "巳",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "廉贞",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "贪狼",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "红鸾",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "临官",
+        "boshi12": "大耗",
+        "jiangqian12": "亡神",
+        "suiqian12": "龙德",
+        "decadal": {
+          "range": [
+            46,
+            55
+          ],
+          "heavenlyStem": "辛",
+          "earthlyBranch": "巳"
+        }
+      },
+      {
+        "name": "仆役",
+        "heavenlyStem": "壬",
+        "earthlyBranch": "午",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "巨门",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "解神",
+            "scope": "origin"
+          },
+          {
+            "name": "台辅",
+            "scope": "origin"
+          },
+          {
+            "name": "天福",
+            "scope": "origin"
+          },
+          {
+            "name": "截路",
+            "scope": "origin"
+          },
+          {
+            "name": "天伤",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "帝旺",
+        "boshi12": "伏兵",
+        "jiangqian12": "将星",
+        "suiqian12": "白虎",
+        "decadal": {
+          "range": [
+            56,
+            65
+          ],
+          "heavenlyStem": "壬",
+          "earthlyBranch": "午"
+        }
+      },
+      {
+        "name": "迁移",
+        "heavenlyStem": "癸",
+        "earthlyBranch": "未",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天相",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天钺",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "陀罗",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "三台",
+            "scope": "origin"
+          },
+          {
+            "name": "八座",
+            "scope": "origin"
+          },
+          {
+            "name": "天贵",
+            "scope": "origin"
+          },
+          {
+            "name": "天德",
+            "scope": "origin"
+          },
+          {
+            "name": "空亡",
+            "scope": "origin"
+          },
+          {
+            "name": "寡宿",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "衰",
+        "boshi12": "官府",
+        "jiangqian12": "攀鞍",
+        "suiqian12": "天德",
+        "decadal": {
+          "range": [
+            66,
+            75
+          ],
+          "heavenlyStem": "癸",
+          "earthlyBranch": "未"
+        }
+      },
+      {
+        "name": "疾厄",
+        "heavenlyStem": "甲",
+        "earthlyBranch": "申",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天同",
+            "brightness": "旺",
+            "mutagen": "忌",
+            "scope": "origin"
+          },
+          {
+            "name": "天梁",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "禄存",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "天马",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天刑",
+            "scope": "origin"
+          },
+          {
+            "name": "天哭",
+            "scope": "origin"
+          },
+          {
+            "name": "天使",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "病",
+        "boshi12": "博士",
+        "jiangqian12": "岁驿",
+        "suiqian12": "吊客",
+        "decadal": {
+          "range": [
+            76,
+            85
+          ],
+          "heavenlyStem": "甲",
+          "earthlyBranch": "申"
+        }
+      },
+      {
+        "name": "财帛",
+        "heavenlyStem": "乙",
+        "earthlyBranch": "酉",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "武曲",
+            "brightness": "利",
+            "mutagen": "权",
+            "scope": "origin"
+          },
+          {
+            "name": "七杀",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "擎羊",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [],
+        "changsheng12": "死",
+        "boshi12": "力士",
+        "jiangqian12": "息神",
+        "suiqian12": "病符",
+        "decadal": {
+          "range": [
+            86,
+            95
+          ],
+          "heavenlyStem": "乙",
+          "earthlyBranch": "酉"
+        }
+      },
+      {
+        "name": "子女",
+        "heavenlyStem": "丙",
+        "earthlyBranch": "戌",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "太阳",
+            "brightness": "不",
+            "mutagen": "禄",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文昌",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "华盖",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "墓",
+        "boshi12": "青龙",
+        "jiangqian12": "华盖",
+        "suiqian12": "岁建",
+        "decadal": {
+          "range": [
+            96,
+            105
+          ],
+          "heavenlyStem": "丙",
+          "earthlyBranch": "戌"
+        }
+      },
+      {
+        "name": "夫妻",
+        "heavenlyStem": "丁",
+        "earthlyBranch": "亥",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [
+          {
+            "name": "右弼",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "地空",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "地劫",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天喜",
+            "scope": "origin"
+          },
+          {
+            "name": "天才",
+            "scope": "origin"
+          },
+          {
+            "name": "天寿",
+            "scope": "origin"
+          },
+          {
+            "name": "天巫",
+            "scope": "origin"
+          },
+          {
+            "name": "天官",
+            "scope": "origin"
+          },
+          {
+            "name": "天空",
+            "scope": "origin"
+          },
+          {
+            "name": "孤辰",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "绝",
+        "boshi12": "小耗",
+        "jiangqian12": "劫煞",
+        "suiqian12": "晦气",
+        "decadal": {
+          "range": [
+            106,
+            115
+          ],
+          "heavenlyStem": "丁",
+          "earthlyBranch": "亥"
+        }
+      },
+      {
+        "name": "兄弟",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "子",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天机",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "天姚",
+            "scope": "origin"
+          },
+          {
+            "name": "凤阁",
+            "scope": "origin"
+          },
+          {
+            "name": "蜚廉",
+            "scope": "origin"
+          },
+          {
+            "name": "年解",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "胎",
+        "boshi12": "将军",
+        "jiangqian12": "灾煞",
+        "suiqian12": "丧门",
+        "decadal": {
+          "range": [
+            116,
+            125
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "子"
+        }
+      },
+      {
+        "name": "命宫",
+        "heavenlyStem": "己",
+        "earthlyBranch": "丑",
+        "isBodyPalace": true,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "紫微",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "破军",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天魁",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "火星",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "恩光",
+            "scope": "origin"
+          },
+          {
+            "name": "破碎",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "养",
+        "boshi12": "奏书",
+        "jiangqian12": "天煞",
+        "suiqian12": "贯索",
+        "decadal": {
+          "range": [
+            6,
+            15
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "丑"
+        }
+      }
+    ]
+  },
+  {
+    "chart_id": "1971-0101-t00-F",
+    "solar_date": "1971-01-01",
+    "time_index": 0,
+    "time_label": "子 23-01",
+    "gender": "female",
+    "chinese_date": "庚戌 己丑 丙戌 戊子",
+    "lunar_date": "一九七〇年腊月初五",
+    "zodiac": "狗",
+    "five_elements_class": "火六局",
+    "soul_star": "巨门",
+    "body_star": "文昌",
+    "soul_palace_branch": "丑",
+    "body_palace_branch": "丑",
+    "palaces": [
+      {
+        "name": "父母",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "寅",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "龙池",
+            "scope": "origin"
+          },
+          {
+            "name": "封诰",
+            "scope": "origin"
+          },
+          {
+            "name": "天厨",
+            "scope": "origin"
+          },
+          {
+            "name": "天月",
+            "scope": "origin"
+          },
+          {
+            "name": "旬空",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "长生",
+        "boshi12": "飞廉",
+        "jiangqian12": "指背",
+        "suiqian12": "官符",
+        "decadal": {
+          "range": [
+            116,
+            125
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "寅"
+        }
+      },
+      {
+        "name": "福德",
+        "heavenlyStem": "己",
+        "earthlyBranch": "卯",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天府",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "左辅",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "铃星",
+            "brightness": "利",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "咸池",
+            "scope": "origin"
+          },
+          {
+            "name": "月德",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "养",
+        "boshi12": "奏书",
+        "jiangqian12": "咸池",
+        "suiqian12": "小耗",
+        "decadal": {
+          "range": [
+            106,
+            115
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "卯"
+        }
+      },
+      {
+        "name": "田宅",
+        "heavenlyStem": "庚",
+        "earthlyBranch": "辰",
+        "isBodyPalace": false,
+        "isOriginalPalace": true,
+        "majorStars": [
+          {
+            "name": "太阴",
+            "brightness": "陷",
+            "mutagen": "科",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文曲",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "阴煞",
+            "scope": "origin"
+          },
+          {
+            "name": "天虚",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "胎",
+        "boshi12": "将军",
+        "jiangqian12": "月煞",
+        "suiqian12": "大耗",
+        "decadal": {
+          "range": [
+            96,
+            105
+          ],
+          "heavenlyStem": "庚",
+          "earthlyBranch": "辰"
+        }
+      },
+      {
+        "name": "官禄",
+        "heavenlyStem": "辛",
+        "earthlyBranch": "巳",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "廉贞",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "贪狼",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "红鸾",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "绝",
+        "boshi12": "小耗",
+        "jiangqian12": "亡神",
+        "suiqian12": "龙德",
+        "decadal": {
+          "range": [
+            86,
+            95
+          ],
+          "heavenlyStem": "辛",
+          "earthlyBranch": "巳"
+        }
+      },
+      {
+        "name": "仆役",
+        "heavenlyStem": "壬",
+        "earthlyBranch": "午",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "巨门",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "解神",
+            "scope": "origin"
+          },
+          {
+            "name": "台辅",
+            "scope": "origin"
+          },
+          {
+            "name": "天福",
+            "scope": "origin"
+          },
+          {
+            "name": "截路",
+            "scope": "origin"
+          },
+          {
+            "name": "天伤",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "墓",
+        "boshi12": "青龙",
+        "jiangqian12": "将星",
+        "suiqian12": "白虎",
+        "decadal": {
+          "range": [
+            76,
+            85
+          ],
+          "heavenlyStem": "壬",
+          "earthlyBranch": "午"
+        }
+      },
+      {
+        "name": "迁移",
+        "heavenlyStem": "癸",
+        "earthlyBranch": "未",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天相",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天钺",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "陀罗",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "三台",
+            "scope": "origin"
+          },
+          {
+            "name": "八座",
+            "scope": "origin"
+          },
+          {
+            "name": "天贵",
+            "scope": "origin"
+          },
+          {
+            "name": "天德",
+            "scope": "origin"
+          },
+          {
+            "name": "空亡",
+            "scope": "origin"
+          },
+          {
+            "name": "寡宿",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "死",
+        "boshi12": "力士",
+        "jiangqian12": "攀鞍",
+        "suiqian12": "天德",
+        "decadal": {
+          "range": [
+            66,
+            75
+          ],
+          "heavenlyStem": "癸",
+          "earthlyBranch": "未"
+        }
+      },
+      {
+        "name": "疾厄",
+        "heavenlyStem": "甲",
+        "earthlyBranch": "申",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天同",
+            "brightness": "旺",
+            "mutagen": "忌",
+            "scope": "origin"
+          },
+          {
+            "name": "天梁",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "禄存",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "天马",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天刑",
+            "scope": "origin"
+          },
+          {
+            "name": "天哭",
+            "scope": "origin"
+          },
+          {
+            "name": "天使",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "病",
+        "boshi12": "博士",
+        "jiangqian12": "岁驿",
+        "suiqian12": "吊客",
+        "decadal": {
+          "range": [
+            56,
+            65
+          ],
+          "heavenlyStem": "甲",
+          "earthlyBranch": "申"
+        }
+      },
+      {
+        "name": "财帛",
+        "heavenlyStem": "乙",
+        "earthlyBranch": "酉",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "武曲",
+            "brightness": "利",
+            "mutagen": "权",
+            "scope": "origin"
+          },
+          {
+            "name": "七杀",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "擎羊",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [],
+        "changsheng12": "衰",
+        "boshi12": "官府",
+        "jiangqian12": "息神",
+        "suiqian12": "病符",
+        "decadal": {
+          "range": [
+            46,
+            55
+          ],
+          "heavenlyStem": "乙",
+          "earthlyBranch": "酉"
+        }
+      },
+      {
+        "name": "子女",
+        "heavenlyStem": "丙",
+        "earthlyBranch": "戌",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "太阳",
+            "brightness": "不",
+            "mutagen": "禄",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文昌",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "华盖",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "帝旺",
+        "boshi12": "伏兵",
+        "jiangqian12": "华盖",
+        "suiqian12": "岁建",
+        "decadal": {
+          "range": [
+            36,
+            45
+          ],
+          "heavenlyStem": "丙",
+          "earthlyBranch": "戌"
+        }
+      },
+      {
+        "name": "夫妻",
+        "heavenlyStem": "丁",
+        "earthlyBranch": "亥",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [
+          {
+            "name": "右弼",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "地空",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "地劫",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天喜",
+            "scope": "origin"
+          },
+          {
+            "name": "天才",
+            "scope": "origin"
+          },
+          {
+            "name": "天寿",
+            "scope": "origin"
+          },
+          {
+            "name": "天巫",
+            "scope": "origin"
+          },
+          {
+            "name": "天官",
+            "scope": "origin"
+          },
+          {
+            "name": "天空",
+            "scope": "origin"
+          },
+          {
+            "name": "孤辰",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "临官",
+        "boshi12": "大耗",
+        "jiangqian12": "劫煞",
+        "suiqian12": "晦气",
+        "decadal": {
+          "range": [
+            26,
+            35
+          ],
+          "heavenlyStem": "丁",
+          "earthlyBranch": "亥"
+        }
+      },
+      {
+        "name": "兄弟",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "子",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天机",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "天姚",
+            "scope": "origin"
+          },
+          {
+            "name": "凤阁",
+            "scope": "origin"
+          },
+          {
+            "name": "蜚廉",
+            "scope": "origin"
+          },
+          {
+            "name": "年解",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "冠带",
+        "boshi12": "病符",
+        "jiangqian12": "灾煞",
+        "suiqian12": "丧门",
+        "decadal": {
+          "range": [
+            16,
+            25
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "子"
+        }
+      },
+      {
+        "name": "命宫",
+        "heavenlyStem": "己",
+        "earthlyBranch": "丑",
+        "isBodyPalace": true,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "紫微",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "破军",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天魁",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "火星",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "恩光",
+            "scope": "origin"
+          },
+          {
+            "name": "破碎",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "沐浴",
+        "boshi12": "喜神",
+        "jiangqian12": "天煞",
+        "suiqian12": "贯索",
+        "decadal": {
+          "range": [
+            6,
+            15
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "丑"
+        }
+      }
+    ]
+  },
+  {
+    "chart_id": "1971-0101-t01-M",
+    "solar_date": "1971-01-01",
+    "time_index": 1,
+    "time_label": "丑 01-03",
+    "gender": "male",
+    "chinese_date": "庚戌 己丑 丙戌 己丑",
+    "lunar_date": "一九七〇年腊月初五",
+    "zodiac": "狗",
+    "five_elements_class": "火六局",
+    "soul_star": "贪狼",
+    "body_star": "文昌",
+    "soul_palace_branch": "子",
+    "body_palace_branch": "寅",
+    "palaces": [
+      {
+        "name": "福德",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "寅",
+        "isBodyPalace": true,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [
+          {
+            "name": "火星",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "龙池",
+            "scope": "origin"
+          },
+          {
+            "name": "天厨",
+            "scope": "origin"
+          },
+          {
+            "name": "天月",
+            "scope": "origin"
+          },
+          {
+            "name": "旬空",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "长生",
+        "boshi12": "飞廉",
+        "jiangqian12": "指背",
+        "suiqian12": "官符",
+        "decadal": {
+          "range": [
+            26,
+            35
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "寅"
+        }
+      },
+      {
+        "name": "田宅",
+        "heavenlyStem": "己",
+        "earthlyBranch": "卯",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天府",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "左辅",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "咸池",
+            "scope": "origin"
+          },
+          {
+            "name": "封诰",
+            "scope": "origin"
+          },
+          {
+            "name": "月德",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "沐浴",
+        "boshi12": "喜神",
+        "jiangqian12": "咸池",
+        "suiqian12": "小耗",
+        "decadal": {
+          "range": [
+            36,
+            45
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "卯"
+        }
+      },
+      {
+        "name": "官禄",
+        "heavenlyStem": "庚",
+        "earthlyBranch": "辰",
+        "isBodyPalace": false,
+        "isOriginalPalace": true,
+        "majorStars": [
+          {
+            "name": "太阴",
+            "brightness": "陷",
+            "mutagen": "科",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "铃星",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "阴煞",
+            "scope": "origin"
+          },
+          {
+            "name": "天虚",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "冠带",
+        "boshi12": "病符",
+        "jiangqian12": "月煞",
+        "suiqian12": "大耗",
+        "decadal": {
+          "range": [
+            46,
+            55
+          ],
+          "heavenlyStem": "庚",
+          "earthlyBranch": "辰"
+        }
+      },
+      {
+        "name": "仆役",
+        "heavenlyStem": "辛",
+        "earthlyBranch": "巳",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "廉贞",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "贪狼",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文曲",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "红鸾",
+            "scope": "origin"
+          },
+          {
+            "name": "天伤",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "临官",
+        "boshi12": "大耗",
+        "jiangqian12": "亡神",
+        "suiqian12": "龙德",
+        "decadal": {
+          "range": [
+            56,
+            65
+          ],
+          "heavenlyStem": "辛",
+          "earthlyBranch": "巳"
+        }
+      },
+      {
+        "name": "迁移",
+        "heavenlyStem": "壬",
+        "earthlyBranch": "午",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "巨门",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [],
+        "adjectiveStars": [
+          {
+            "name": "解神",
+            "scope": "origin"
+          },
+          {
+            "name": "天福",
+            "scope": "origin"
+          },
+          {
+            "name": "截路",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "帝旺",
+        "boshi12": "伏兵",
+        "jiangqian12": "将星",
+        "suiqian12": "白虎",
+        "decadal": {
+          "range": [
+            66,
+            75
+          ],
+          "heavenlyStem": "壬",
+          "earthlyBranch": "午"
+        }
+      },
+      {
+        "name": "疾厄",
+        "heavenlyStem": "癸",
+        "earthlyBranch": "未",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天相",
+            "brightness": "得",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天钺",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "陀罗",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "三台",
+            "scope": "origin"
+          },
+          {
+            "name": "八座",
+            "scope": "origin"
+          },
+          {
+            "name": "台辅",
+            "scope": "origin"
+          },
+          {
+            "name": "天德",
+            "scope": "origin"
+          },
+          {
+            "name": "空亡",
+            "scope": "origin"
+          },
+          {
+            "name": "寡宿",
+            "scope": "origin"
+          },
+          {
+            "name": "天使",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "衰",
+        "boshi12": "官府",
+        "jiangqian12": "攀鞍",
+        "suiqian12": "天德",
+        "decadal": {
+          "range": [
+            76,
+            85
+          ],
+          "heavenlyStem": "癸",
+          "earthlyBranch": "未"
+        }
+      },
+      {
+        "name": "财帛",
+        "heavenlyStem": "甲",
+        "earthlyBranch": "申",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天同",
+            "brightness": "旺",
+            "mutagen": "忌",
+            "scope": "origin"
+          },
+          {
+            "name": "天梁",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "禄存",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "天马",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天贵",
+            "scope": "origin"
+          },
+          {
+            "name": "天刑",
+            "scope": "origin"
+          },
+          {
+            "name": "天哭",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "病",
+        "boshi12": "博士",
+        "jiangqian12": "岁驿",
+        "suiqian12": "吊客",
+        "decadal": {
+          "range": [
+            86,
+            95
+          ],
+          "heavenlyStem": "甲",
+          "earthlyBranch": "申"
+        }
+      },
+      {
+        "name": "子女",
+        "heavenlyStem": "乙",
+        "earthlyBranch": "酉",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "武曲",
+            "brightness": "利",
+            "mutagen": "权",
+            "scope": "origin"
+          },
+          {
+            "name": "七杀",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "文昌",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "擎羊",
+            "brightness": "陷",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [],
+        "changsheng12": "死",
+        "boshi12": "力士",
+        "jiangqian12": "息神",
+        "suiqian12": "病符",
+        "decadal": {
+          "range": [
+            96,
+            105
+          ],
+          "heavenlyStem": "乙",
+          "earthlyBranch": "酉"
+        }
+      },
+      {
+        "name": "夫妻",
+        "heavenlyStem": "丙",
+        "earthlyBranch": "戌",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "太阳",
+            "brightness": "不",
+            "mutagen": "禄",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "地空",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天才",
+            "scope": "origin"
+          },
+          {
+            "name": "华盖",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "墓",
+        "boshi12": "青龙",
+        "jiangqian12": "华盖",
+        "suiqian12": "岁建",
+        "decadal": {
+          "range": [
+            106,
+            115
+          ],
+          "heavenlyStem": "丙",
+          "earthlyBranch": "戌"
+        }
+      },
+      {
+        "name": "兄弟",
+        "heavenlyStem": "丁",
+        "earthlyBranch": "亥",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [],
+        "minorStars": [
+          {
+            "name": "右弼",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天喜",
+            "scope": "origin"
+          },
+          {
+            "name": "天巫",
+            "scope": "origin"
+          },
+          {
+            "name": "天官",
+            "scope": "origin"
+          },
+          {
+            "name": "天空",
+            "scope": "origin"
+          },
+          {
+            "name": "孤辰",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "绝",
+        "boshi12": "小耗",
+        "jiangqian12": "劫煞",
+        "suiqian12": "晦气",
+        "decadal": {
+          "range": [
+            116,
+            125
+          ],
+          "heavenlyStem": "丁",
+          "earthlyBranch": "亥"
+        }
+      },
+      {
+        "name": "命宫",
+        "heavenlyStem": "戊",
+        "earthlyBranch": "子",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "天机",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "地劫",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "天姚",
+            "scope": "origin"
+          },
+          {
+            "name": "恩光",
+            "scope": "origin"
+          },
+          {
+            "name": "凤阁",
+            "scope": "origin"
+          },
+          {
+            "name": "天寿",
+            "scope": "origin"
+          },
+          {
+            "name": "蜚廉",
+            "scope": "origin"
+          },
+          {
+            "name": "年解",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "胎",
+        "boshi12": "将军",
+        "jiangqian12": "灾煞",
+        "suiqian12": "丧门",
+        "decadal": {
+          "range": [
+            6,
+            15
+          ],
+          "heavenlyStem": "戊",
+          "earthlyBranch": "子"
+        }
+      },
+      {
+        "name": "父母",
+        "heavenlyStem": "己",
+        "earthlyBranch": "丑",
+        "isBodyPalace": false,
+        "isOriginalPalace": false,
+        "majorStars": [
+          {
+            "name": "紫微",
+            "brightness": "庙",
+            "mutagen": "",
+            "scope": "origin"
+          },
+          {
+            "name": "破军",
+            "brightness": "旺",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "minorStars": [
+          {
+            "name": "天魁",
+            "brightness": "",
+            "mutagen": "",
+            "scope": "origin"
+          }
+        ],
+        "adjectiveStars": [
+          {
+            "name": "破碎",
+            "scope": "origin"
+          }
+        ],
+        "changsheng12": "养",
+        "boshi12": "奏书",
+        "jiangqian12": "天煞",
+        "suiqian12": "贯索",
+        "decadal": {
+          "range": [
+            16,
+            25
+          ],
+          "heavenlyStem": "己",
+          "earthlyBranch": "丑"
+        }
+      }
+    ]
+  }
+]
