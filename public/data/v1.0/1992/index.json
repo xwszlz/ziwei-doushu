@@ -1,0 +1,18 @@
+{
+  "version": "v1.0",
+  "year": 1992,
+  "generatedAt": "2026-12-10T12:23:40.911Z",
+  "engine": "iztro 2.5.8 (zh-CN, fixLeap=true)",
+  "principle": "仅导出可复现的排盘事实，不含 AI 生成解读正文",
+  "days": 366,
+  "charts": 8784,
+  "dimensions": 13,
+  "files": {
+    "gz": {
+      "name": "ziwei-v1.0-1992.jsonl.gz",
+      "bytes": 2113633,
+      "sha256": "7584e10c3da2c13be69b802a49953e81939cd9bd93012d0be189ff63cf0bc255",
+      "note": "gzip 压缩的 JSONL，解压后 61.2 MB / 8784 行"
+    }
+  }
+}
