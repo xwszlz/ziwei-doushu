@@ -11,6 +11,8 @@ interface Message {
   hidden?: boolean; // don't show user bubble for auto/topic messages
   /** 解读所属主题，用于报告按固定顺序重排（不影响显示） */
   topic?: string;
+  /** 判语导播回执：本章由哪颗星、哪段古籍判语打底（未命中则无） */
+  judgmentHint?: { palace: string; stars: string[]; sources: string[] };
 }
 
 interface SelectedSiHua {
@@ -228,12 +230,19 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       if (!res.ok) throw new Error('请求失败');
       if (!res.body) throw new Error('无响应流');
 
+      // 判语导播回执：从响应头读取命中信息（未命中则无该头，界面零变化）
+      let judgmentHint: { palace: string; stars: string[]; sources: string[] } | undefined;
+      const hitHeader = res.headers.get('X-Judgment-Hit');
+      if (hitHeader) {
+        try { judgmentHint = JSON.parse(decodeURIComponent(hitHeader)); } catch { /* 忽略畸形回执 */ }
+      }
+
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
       let buffer = '';
 
-      setMessages(prev => [...prev, { role: 'assistant', content: '', topic }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: '', topic, judgmentHint }]);
 
       const applyLine = (raw: string) => {
         const line = raw.trim();
@@ -246,7 +255,7 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
           assistantText += delta;
           setMessages(prev => {
             const updated = [...prev];
-            updated[updated.length - 1] = { role: 'assistant', content: assistantText, topic };
+            updated[updated.length - 1] = { role: 'assistant', content: assistantText, topic, judgmentHint };
             return updated;
           });
         } catch { /* skip */ }
@@ -401,6 +410,20 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
                 >
                   <span style={{ color: 'var(--t-gold)', opacity: 0.4 }}>✦</span>
                   命理解读
+                  {msg.judgmentHint && msg.judgmentHint.stars.length > 0 && (
+                    <span
+                      title={`判语导播：${msg.judgmentHint.palace}主星${msg.judgmentHint.stars.join('、')}的既定判语打底${msg.judgmentHint.sources.length ? ` · 出处 ${msg.judgmentHint.sources.join('、')}` : ''}`}
+                      className="ml-1 px-1.5 rounded-sm"
+                      style={{
+                        color: 'var(--t-gold)',
+                        border: '1px solid rgba(212,168,67,0.3)',
+                        background: 'rgba(212,168,67,0.06)',
+                        letterSpacing: 0,
+                      }}
+                    >
+                      判语导播 · {msg.judgmentHint.stars.join('/')}
+                    </span>
+                  )}
                 </div>
                 <AiContent text={msg.content} streaming={loading && isLastMsg} />
               </motion.div>

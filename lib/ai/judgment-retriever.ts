@@ -112,3 +112,39 @@ export function buildJudgmentReference(chart: ZiweiChart, topic?: string): strin
     ...blocks,
   ].join('\n');
 }
+
+/** 判语命中回执（供 API 响应头回传前端做「质量来源可见」标记） */
+export interface JudgmentHit {
+  palace: string;       // 命中宫位名
+  stars: string[];      // 命中的主星名
+  sources: string[];    // 出处段落 ID（最多 4 个，去重）
+}
+
+/**
+ * 抽取判语命中回执。与 buildJudgmentReference 同一命中口径：
+ * 未命中 / 未覆盖主题返回 null；命中则返回宫位、星名、可溯源段落 ID。
+ */
+export function extractJudgmentHit(chart: ZiweiChart, topic?: string): JudgmentHit | null {
+  const palaceName = topic ? TOPIC_PALACE[topic] : undefined;
+  if (!palaceName) return null;
+  const t = topic as TopicKey;
+
+  const stars = getPalaceJudgmentStars(chart, palaceName);
+  if (!stars.length) return null;
+
+  const hitStars: string[] = [];
+  const sources: string[] = [];
+  for (const star of stars) {
+    const raw = STAR_JUDGMENTS[star]?.[t];
+    if (!raw) continue;
+    hitStars.push(star);
+    for (const seg of parseSegments(raw)) {
+      if (seg.name !== '经典出处') continue;
+      for (const id of seg.text.matchAll(/(?:gsf|qj|qz|qs)-\d+-\d+|qz-[^，。、\s]+/g)) {
+        if (!sources.includes(id[0])) sources.push(id[0]);
+      }
+    }
+  }
+  if (!hitStars.length) return null;
+  return { palace: palaceName, stars: hitStars, sources: sources.slice(0, 4) };
+}
