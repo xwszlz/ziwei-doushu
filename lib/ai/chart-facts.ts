@@ -13,6 +13,7 @@
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { STEMS, BRANCHES, SHICHEN } from '@/lib/ziwei/constants';
 import { buildJudgmentReference } from '@/lib/ai/judgment-retriever';
+import type { TimeContext } from '@/lib/ai/judgment-retriever';
 
 function starsOf(palace: Palace): string {
   if (!palace.stars.length) return '（空宫）';
@@ -94,10 +95,11 @@ export function compileChartFacts(chart: ZiweiChart): string {
  * 解读层的系统提示词。
  * 明确划出"事实不可改、推断需标注"的边界，并要求避免宿命论表述。
  */
-export function buildInterpretSystemPrompt(chart: ZiweiChart, topic?: string): string {
+export function buildInterpretSystemPrompt(chart: ZiweiChart, topic?: string, timeContext?: TimeContext): string {
   const facts = compileChartFacts(chart);
-  // 判语导播（样板）：仅 overview/personality 命中时注入；其余主题为空串，输出与旧版逐字一致。
-  const judgment = buildJudgmentReference(chart, topic);
+  // 判语导播：6 主题命中；传 timeContext 时按当前时间维度命宫落宫主星命中，否则走本命宫位。
+  // 未命中时为空串，输出与旧版逐字一致。
+  const judgment = buildJudgmentReference(chart, topic, timeContext);
   // 规则 9 与判语段同进同出：未命中时整块为空，保证 prompt 与旧版逐字一致。
   const judgmentBlock = judgment
     ? `\n9. 【判语优先】下方【权威判语参考】中的定性论断是本项目内容库的既定结论，必须作为解读骨架严格遵循，不得推翻或另立异说；你的任务是把判语讲透、讲活，并补充盘面细节，而不是重新定性。\n${judgment}\n`

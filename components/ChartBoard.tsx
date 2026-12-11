@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
@@ -9,11 +9,22 @@ import TimeNav, { getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
 import type { TimeView } from '@/lib/ziwei/time-dims';
 import { computeTimeAnchors } from '@/lib/ziwei/time-dims';
 
+/** 时间维度上下文（上抛给解读面板，让判语导播跟随当前维度命宫） */
+export interface TimeContextValue {
+  view: TimeView;
+  liunianYear: number;
+  lunarMonth: number;
+  lunarDay: number;
+  hourBranch: number;
+}
+
 interface ChartBoardProps {
   chart: ZiweiChart;
   onStarSelect?: (star: Star, palace: Palace) => void;
   onPalaceSelect?: (palace: Palace) => void;
   onSiHuaClick?: (starName: string, siHua: string, view: TimeView) => void;
+  /** 当前时间维度变化时上抛，供 Insights 判语导播按流日/流月命宫命中 */
+  onTimeContextChange?: (ctx: TimeContextValue) => void;
 }
 
 const BRANCH_GRID_POS: Record<number, [number, number]> = {
@@ -55,7 +66,7 @@ function getSanFangSiZheng(branch: number): [number, number, number, number] {
 
 const ANIMATION_ORDER = [5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4];
 
-export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick }: ChartBoardProps) {
+export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick, onTimeContextChange }: ChartBoardProps) {
   const [selectedBranch, setSelectedBranch] = useState<number | null>(null);
   const [timeView, setTimeView] = useState<TimeView>('mingpan');
   const [liunianYear, setLiunianYear] = useState<number>(new Date().getFullYear());
@@ -63,6 +74,11 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
   const [lunarMonth, setLunarMonth] = useState<number>(() => new Date().getMonth() + 1);
   const [lunarDay, setLunarDay] = useState<number>(() => new Date().getDate());
   const [hourBranch, setHourBranch] = useState<number>(() => Math.floor(new Date().getHours() / 2));
+
+  // 时间维度状态上抛：判语导播据此按当前维度命宫落宫主星命中（增量，无回调时零影响）
+  useEffect(() => {
+    onTimeContextChange?.({ view: timeView, liunianYear, lunarMonth, lunarDay, hourBranch });
+  }, [timeView, liunianYear, lunarMonth, lunarDay, hourBranch, onTimeContextChange]);
 
   const palaceMap: Record<number, Palace> = {};
   chart.palaces.forEach(p => { palaceMap[p.branch] = p; });

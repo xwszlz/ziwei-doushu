@@ -99,5 +99,52 @@ check('回执未传 topic 为 null', extractJudgmentHit(chart) === null);
 const hitHealth = extractJudgmentHit(chart, 'health');
 check('回执 health 空宫借星命中', !!hitHealth && hitHealth.stars.includes('太阳'));
 
+// ── 时间维度联动（流日主线）──────────────────────────────────────
+// 探测盘：本命命宫=武曲/天府；liuri落酉(子女)=天机/巨门；liunian落午(迁移)=七杀；liuyue落未(疾厄)=太阳/太阴
+const ly = 2026, lm = 6, ld = 15, hb = 6;
+const tcBase = { liunianYear: ly, lunarMonth: lm, lunarDay: ld, hourBranch: hb };
+
+// 零回归：不传 timeContext / view=mingpan 时，注入与回执与原口径逐字一致
+const baseRef = buildJudgmentReference(chart, 'overview');
+check(' mingpan 维度注入 = 原口径', buildJudgmentReference(chart, 'overview', { view: 'mingpan', ...tcBase }) === baseRef);
+check(' 不传 timeContext 注入 = 原口径', buildJudgmentReference(chart, 'overview', undefined) === baseRef);
+const baseHit = extractJudgmentHit(chart, 'overview');
+const mingHit = extractJudgmentHit(chart, 'overview', { view: 'mingpan', ...tcBase });
+check(' mingpan 维度回执 = 原口径', JSON.stringify(mingHit) === JSON.stringify(baseHit));
+check(' mingpan 回执无 timeView 字段', !mingHit?.timeView);
+
+// 联动生效：流日按落宫(酉·子女)主星命中，不读本命命宫武曲/天府
+const liuriTc = { view: 'liuri' as const, ...tcBase };
+const liuriRef = buildJudgmentReference(chart, 'overview', liuriTc);
+check(' 流日注入含权威判语段', liuriRef.includes('【权威判语参考'));
+check(' 流日命中落宫主星天机', liuriRef.includes('「天机」'), liuriRef.slice(0, 200));
+check(' 流日命中落宫主星巨门', liuriRef.includes('「巨门」'));
+check(' 流日不读本命命宫武曲', !liuriRef.includes('「武曲」'));
+check(' 流日不读本命命宫天府', !liuriRef.includes('「天府」'));
+check(' 流日 prompt 标注时间维度', liuriRef.includes('流日命宫落 酉'));
+
+// 回执带维度标签 + 落宫（子女）
+const liuriHit = extractJudgmentHit(chart, 'overview', liuriTc);
+check(' 流日回执 timeView=流日', liuriHit?.timeView === '流日');
+check(' 流日回执落宫=子女', liuriHit?.palace === '子女');
+check(' 流日回执星=天机/巨门', !!liuriHit && liuriHit.stars.includes('天机') && liuriHit.stars.includes('巨门'));
+check(' 流日回执出处可溯源', !!liuriHit && liuriHit.sources.some(s => /gsf-|qj-|qz-|qs-/.test(s)));
+
+// 各维度都按各自落宫命中，彼此不串味
+const dimCases: { view: 'daxian' | 'liunian' | 'xiaoxian' | 'liuyue' | 'liushi'; star: string }[] = [
+  { view: 'daxian', star: '天机' },
+  { view: 'liunian', star: '七杀' },
+  { view: 'xiaoxian', star: '紫微' },
+  { view: 'liuyue', star: '太阳' },
+  { view: 'liushi', star: '天机' },
+];
+for (const { view, star } of dimCases) {
+  const ref = buildJudgmentReference(chart, 'overview', { view, ...tcBase });
+  check(` ${view} 命中落宫主星「${star}」`, ref.includes(`「${star}」`), ref.slice(0, 160));
+}
+
+// 非法/缺字段 timeContext 安全降级（API 层校验后不会出现，这里验证纯函数健壮性）
+check(' 未知 view 不崩溃', typeof buildJudgmentReference(chart, 'overview', { view: 'bad' as any, ...tcBase }) === 'string');
+
 console.log(`\n通过 ${passed} / 失败 ${failed}`);
 if (failed) process.exit(1);

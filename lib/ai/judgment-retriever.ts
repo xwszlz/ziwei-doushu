@@ -21,6 +21,32 @@
 import type { ZiweiChart } from '@/lib/ziwei/types';
 import { STAR_JUDGMENTS } from '@/lib/ziwei/star-db-content';
 import type { TopicKey } from '@/lib/ziwei/db-analysis';
+import { anchorBranchForView } from '@/lib/ziwei/time-dims';
+import type { TimeView } from '@/lib/ziwei/time-dims';
+import { BRANCHES } from '@/lib/ziwei/constants';
+
+/**
+ * 时间维度上下文（由 ChartBoard 当前状态上抛）。
+ * 传入后，判语导播按「当前维度命宫落宫」的主星命中，而非固定本命宫——
+ * 让解读跟随流日/流月等时间主线。不传或 view==='mingpan' 时走原口径，行为逐字不变。
+ */
+export interface TimeContext {
+  view: TimeView;
+  liunianYear: number;
+  lunarMonth: number;
+  lunarDay: number;
+  hourBranch: number;
+}
+
+const VIEW_LABEL: Record<TimeView, string> = {
+  mingpan: '本命',
+  daxian: '大限',
+  liunian: '流年',
+  xiaoxian: '小限',
+  liuyue: '流月',
+  liuri: '流日',
+  liushi: '流时',
+};
 
 /** 导播覆盖的主题 → 对应宫位名（iztro 命名，无「宫」字，与 TOPIC_PALACE_NAME 一致） */
 const TOPIC_PALACE: Record<string, string> = {
@@ -79,27 +105,74 @@ export function getMingGongJudgmentStars(chart: ZiweiChart): string[] {
   return getPalaceJudgmentStars(chart, '命宫');
 }
 
+/** 命中结果：宫位名 + 命宫落宫地支 + 主星名 */
+interface ResolvedHit {
+  palaceName: string;
+  branch: number | null;
+  stars: string[];
+}
+
+/**
+ * 统一命中口径。
+ * - 无 timeContext / view==='mingpan'：按 TOPIC_PALACE 固定宫位（原口径，逐字不变）。
+ * - 有时间维度：算当前维度命宫落宫地支，按地支精确取该宫主星（含借星）；
+ *   宫位显示名用落宫的本命宫名（如流日落夫妻宫 → 显示「夫妻」），便于用户理解。
+ */
+function resolveHit(chart: ZiweiChart, topic?: string, timeContext?: TimeContext): ResolvedHit | null {
+  const palaceName = topic ? TOPIC_PALACE[topic] : undefined;
+  if (!palaceName) return null;
+
+  const useTime = timeContext && timeContext.view !== 'mingpan';
+  if (!useTime) {
+    return { palaceName, branch: null, stars: getPalaceJudgmentStars(chart, palaceName) };
+  }
+
+  const branch = anchorBranchForView(
+    chart, timeContext!.view, timeContext!.liunianYear,
+    timeContext!.lunarMonth, timeContext!.lunarDay, timeContext!.hourBranch,
+  );
+  const palace = chart.palaces?.find(p => p.branch === branch);
+  if (!palace) return { palaceName, branch, stars: [] };
+
+  const names = new Set<string>();
+  for (const s of palace.stars ?? []) {
+    if (s.type === 'major') names.add(s.name);
+  }
+  for (const n of palace.borrowedStars ?? []) names.add(n);
+  return {
+    palaceName: palace.name || palaceName,
+    branch,
+    stars: [...names].filter(n => !!STAR_JUDGMENTS[n]),
+  };
+}
+
+/** 时间维度的可读标签，如「流日」，供回执与前端小标使用 */
+export function timeViewLabel(view: TimeView): string {
+  return VIEW_LABEL[view] || view;
+}
+
 /**
  * 生成判语参考段。
  * @param topic 解读主题；只有 TOPIC_PALACE 覆盖的 6 个主题会命中。
  * @returns 命中时返回可注入文本；其他主题 / 无命中时返回空串（调用方据此跳过注入）。
  */
-export function buildJudgmentReference(chart: ZiweiChart, topic?: string): string {
-  const palaceName = topic ? TOPIC_PALACE[topic] : undefined;
-  if (!palaceName) return '';
+export function buildJudgmentReference(chart: ZiweiChart, topic?: string, timeContext?: TimeContext): string {
   const t = topic as TopicKey;
+  const hit = resolveHit(chart, topic, timeContext);
+  if (!hit || !hit.stars.length) return '';
 
-  const stars = getPalaceJudgmentStars(chart, palaceName);
-  if (!stars.length) return '';
+  const timeNote = timeContext && timeContext.view !== 'mingpan'
+    ? `\n当前时间维度：${timeViewLabel(timeContext.view)}命宫落 ${BRANCHES[hit.branch ?? 0]}，以下判语按该宫主星命中。`
+    : '';
 
   const blocks: string[] = [];
-  for (const star of stars) {
+  for (const star of hit.stars) {
     const raw = STAR_JUDGMENTS[star]?.[t];
     if (!raw) continue;
     const segs = parseSegments(raw);
     if (!segs.length) continue;
     const lines = segs.map(s => `· ${s.name}：${s.text}`).join('\n');
-    blocks.push(`■ ${palaceName}主星「${star}」的既定判语\n${lines}`);
+    blocks.push(`■ ${hit.palaceName}主星「${star}」的既定判语\n${lines}`);
   }
   if (!blocks.length) return '';
 
@@ -108,6 +181,7 @@ export function buildJudgmentReference(chart: ZiweiChart, topic?: string): strin
     '以下判语由本项目内容库提供，素材源自《骨髓赋》《紫微斗数全集》《紫微斗数全书》真实段落，经典出处标注的段落 ID 可在古籍库溯源。',
     '解读时必须以这些判语为骨架，不得与之矛盾；可在此基础上润色、结合完整盘面补充细节，但不得凭空改判或另起炉灶。',
     '判语未覆盖之处，方可依据星性与宫位义理推演，并明确标注「据星性推演」。',
+    ...(timeNote ? [timeNote.trim()] : []),
     '',
     ...blocks,
   ].join('\n');
@@ -118,23 +192,22 @@ export interface JudgmentHit {
   palace: string;       // 命中宫位名
   stars: string[];      // 命中的主星名
   sources: string[];    // 出处段落 ID（最多 4 个，去重）
+  timeView?: string;    // 时间维度标签（如「流日」）；仅非本命维度时出现
 }
 
 /**
  * 抽取判语命中回执。与 buildJudgmentReference 同一命中口径：
  * 未命中 / 未覆盖主题返回 null；命中则返回宫位、星名、可溯源段落 ID。
+ * 传入 timeContext 时，回执附 timeView 标签，供前端小标显示「流日·破军」。
  */
-export function extractJudgmentHit(chart: ZiweiChart, topic?: string): JudgmentHit | null {
-  const palaceName = topic ? TOPIC_PALACE[topic] : undefined;
-  if (!palaceName) return null;
+export function extractJudgmentHit(chart: ZiweiChart, topic?: string, timeContext?: TimeContext): JudgmentHit | null {
   const t = topic as TopicKey;
-
-  const stars = getPalaceJudgmentStars(chart, palaceName);
-  if (!stars.length) return null;
+  const hit = resolveHit(chart, topic, timeContext);
+  if (!hit || !hit.stars.length) return null;
 
   const hitStars: string[] = [];
   const sources: string[] = [];
-  for (const star of stars) {
+  for (const star of hit.stars) {
     const raw = STAR_JUDGMENTS[star]?.[t];
     if (!raw) continue;
     hitStars.push(star);
@@ -146,5 +219,11 @@ export function extractJudgmentHit(chart: ZiweiChart, topic?: string): JudgmentH
     }
   }
   if (!hitStars.length) return null;
-  return { palace: palaceName, stars: hitStars, sources: sources.slice(0, 4) };
+  const useTime = timeContext && timeContext.view !== 'mingpan';
+  return {
+    palace: hit.palaceName,
+    stars: hitStars,
+    sources: sources.slice(0, 4),
+    ...(useTime ? { timeView: timeViewLabel(timeContext!.view) } : {}),
+  };
 }
